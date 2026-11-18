@@ -55,7 +55,7 @@
 - [x] Ship `plugins/rtk.ts` in the repo, provision every managed file from `setup.sh`, and gate the plugin transpile.
   - Acceptance criteria: `setup.sh` installs skills, templates, global `AGENTS.md`, and the plugin, backing up a differing file before replacing it; `validate.sh` transpiles the plugin when bun is present; CI installs bun.
   - Automated validation: `validate.sh`, `test-install.sh`.
-- [x] Add `scripts/smoke.sh` proving the rtk rewrite through the opencode server log.
+- [x] Add `scripts/smoke.sh` proving the rtk rewrite via the `rtk gain` command count (OpenCode 2.3+ no longer logs spawned shell commands).
   - Acceptance criteria: exits 0 only when the spawned bash command carries the `rtk ` prefix; needs a provider, so it stays out of CI.
   - Automated validation: manual `./scripts/smoke.sh`.
 - [x] Sync upstream Ponytail v4.13.0 rules and add the `ponytail-audit` skill (18 skills).

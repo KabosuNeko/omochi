@@ -46,8 +46,8 @@
   `pwsh ~/omochi/setup.ps1`), not by re-running the setup prompt.
 - `plugins/rtk.ts` is installed into `~/.config/opencode/plugins/`; after
   changing it run `./scripts/smoke.sh` (Windows: `./scripts/smoke.ps1`), which
-  fails unless the opencode server log shows a rewritten (`rtk `-prefixed)
-  bash command. It needs a logged-in provider, so it stays out of CI.
+  fails unless `rtk gain` reports a newly processed command. It needs a
+  logged-in provider, so it stays out of CI.
 - `templates/` holds portable templates (project docs, global AGENTS);
   update them when the setup prompt's provisioning changes.
 - `docs/` is reference material; point to it from `AGENTS.md` or skills rather
@@ -60,7 +60,7 @@
 
 ## When a setup breaks
 
-- Free fallbacks (`opencode/glm-5.3-flash-free`) continue to work after a
+- Free fallbacks (`opencode-go/beam-free`) continue to work after a
   provider balance or subscription error; `opencode auth login` restores the
   opencode provider.
 - Plugin breakage after an upgrade: `opencode plugin remove <plugin>` and then
@@ -68,9 +68,9 @@
   `~/.cache/opencode/packages/<plugin>@<version>/node_modules/` (older trees
   also under `~/.cache/opencode/npm/<plugin>@<version>/`).
 - rtk stops rewriting commands: `./scripts/smoke.sh` (Windows:
-  `./scripts/smoke.ps1`) prints the offending server-log line. The plugin is
-  installed from `plugins/rtk.ts` by the setup scripts; re-run them, then
-  confirm the server log (`opencode.log` in the `log` dir from
+  `./scripts/smoke.ps1`) prints the before/after `rtk gain` command counts.
+  The plugin is installed from `plugins/rtk.ts` by the setup scripts; re-run
+  them, then confirm the server log (`opencode.log` in the `log` dir from
   `opencode debug paths`) shows `loading plugin` for `plugins/rtk.ts`
   (`opencode plugin list` prints nothing in 2.2.x even when it is loaded).
 - Model discovery needs raw output: `opencode models` must not be wrapped by

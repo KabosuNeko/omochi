@@ -10,7 +10,7 @@ $commandUnderTest = 'git status --short .'
 if ($env:OMOCHI_SMOKE_MODEL) {
   $model = $env:OMOCHI_SMOKE_MODEL
 } else {
-  $model = 'opencode/glm-5.3-flash-free'  # replaced muse-spark-1.3-contributor-free (not on Go anymore)
+  $model = 'opencode-go/beam-free'  # free Go model; opencode free models need the privacy opt-in
 }
 
 function Fail([string]$Message) {
@@ -24,29 +24,12 @@ foreach ($tool in 'opencode', 'rtk') {
   }
 }
 
-$logLine = @(opencode debug paths | Where-Object { $_ -match '^\s*log\s' } | Select-Object -First 1)
-if ($logLine.Count -eq 0) {
-  Fail 'opencode log not found (opencode debug paths printed no log line)'
-}
-$logDir = ($logLine[0] -replace '^\s*log\s+', '').Trim()
-$log = Join-Path $logDir 'opencode.log'
-if (-not (Test-Path -LiteralPath $log)) {
-  Fail "opencode log not found (resolved: $log)"
+$before = (rtk gain -f json | ConvertFrom-Json).summary.total_commands
+& opencode run --auto -m $model "Call the shell tool with this command: $commandUnderTest  Then reply with just: DONE" | Out-Null
+$after = (rtk gain -f json | ConvertFrom-Json).summary.total_commands
+
+if ($after -le $before) {
+  Fail "rtk did not process a command (before=$before after=$after)"
 }
 
-$before = @(Get-Content -LiteralPath $log).Count
-& opencode run --auto -m $model "Call the bash tool (shell tool on Windows) with this command: $commandUnderTest  Then reply with just: DONE" | Out-Null
-
-$newSpawns = @(Get-Content -LiteralPath $log | Select-Object -Skip $before | Where-Object { $_ -match 'spawning process' })
-if ($newSpawns.Count -eq 0) {
-  Fail 'no process was spawned; the model did not call the shell tool'
-}
-
-$expected = "rtk $commandUnderTest"
-if (-not ($newSpawns | Where-Object { $_.Contains($expected) })) {
-  [Console]::Error.WriteLine("error: command was not rewritten; expected $expected in the server log")
-  $newSpawns | Select-Object -Last 3 | ForEach-Object { [Console]::Error.WriteLine($_) }
-  exit 1
-}
-
-Write-Host "ok: rtk plugin rewrote the command to: $expected"
+Write-Host "ok: rtk plugin rewrote a command (rtk count $before -> $after)"

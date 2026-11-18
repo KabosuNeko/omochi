@@ -28,7 +28,7 @@ setup prompt, skills, templates, and a maintenance gate.
 ### Validation
 
 - Manual smoke tests per the prompt; free fallback verified with
-  `opencode/glm-5.3-flash-free`.
+  `opencode-go/beam-free`.
 
 ## Phase 2: Maintenance gate
 

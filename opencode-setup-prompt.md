@@ -84,12 +84,13 @@
     routine work (kimi, full-size glm at ~$1+/$4+, and similar — they
     only earn their cost at specialized niches); cheap flash variants
     with long limits (e.g. glm-5.3-flash) are fair game. Every
-    agent/category fallback chain MUST end with a free model (opencode/
-    glm-5.3-flash-free) so the setup keeps working on zero balance.
+    agent/category fallback chain MUST end with a live free model
+    (opencode-go/beam-free or opencode-go/hy4-flash-free) so the setup
+    keeps working on zero balance.
     | Role | Selection criteria (priority order) | 2026 reference |
     |---|---|---|
     | Main coding (complex logic, architecture, heavy generation) | Cheapest fast reasoning on Go with long limits (prioritize deepseek-v4.1-flash for lowest cost & latency; fallback: deepseek-v4-pro, qwen3.8-max) | deepseek-v4.1-flash (fallback: deepseek-v4-pro, qwen3.8-max) |
-    | Worker (small_model: autocomplete, boilerplate, light tasks) | Cheapest free with the longest limits (1M ctx / 131K out). If the opencode provider (Zen) is authenticated, the FREE worker opencode/glm-5.3-flash-free is preferred — costs nothing | glm-5.3-flash-free (fallback: opencode-go/deepseek-v4.1-flash, qwen3.8-flash, glm-5.3-flash) |
+    | Worker (small_model: autocomplete, boilerplate, light tasks) | Cheapest live free model with long limits. Prefer the OpenCode Go provider (opencode-go/beam-free, opencode-go/hy4-flash-free); opencode-provider free models may be blocked by the workspace privacy setting | beam-free (fallback: opencode-go/hy4-flash-free, opencode-go/deepseek-v4.1-flash) |
     | Planner/Reviewer (deep reading, planning, code review) | Cheap code-capable on Go, long context (1M), vision is a plus | qwen3.7-plus (fallback: qwen3.8-max, deepseek-v4.1-flash, deepseek-v4-pro) |
    For EACH role: run `opencode models` and confirm the provider/model line
    exists; if missing, pick the closest per criteria and log the substitution.
@@ -100,15 +101,17 @@
    experimental hooks, and version breakages on OS updates.
 6. Multi-Agent & Skill Specialization:
    - Primary coding agent uses <main> (cheapest fast reasoning on Go).
-   - Background worker & title generator use <worker> (free glm-5.3-flash-free).
+   - Background worker & title generator use <worker> (free beam-free or another live free model).
    - Plan agent uses <planner> (code-capable Qwen on Go).
     - All persona roles (code review, bug hunting, docs reading, frontend design,
      quickshell, test writing, refactoring, containerization, db architecture,
      api design, git workflow, security audit, typesafe AI) are cleanly fulfilled by omochi's
      25 specialized skills under ~/.agents/skills/.
  7. Optional free-tier fallback: run `opencode auth login` and select
-    "OpenCode Zen" (free models; no payment needed). Required only if you
-    want glm-5.3-flash-free / other opencode provider free models to work.
+    "OpenCode Zen". Free opencode-provider models may require enabling
+    "Allow free endpoints that train on request data" in the workspace
+    privacy settings; when blocked, use the Go provider's free models
+    (opencode-go/beam-free, opencode-go/hy4-flash-free).
  8. Specialized skills: setup.sh installed the repository's skill set into
     ~/.agents/skills/<name>/SKILL.md. Verify; never re-author skill content.
     - Source of truth: ~/omochi/.agents/skills/ (25 skills, listed in
@@ -175,7 +178,7 @@
       or `opencode plugin list`, they print nothing in 2.2.x even when loaded
     - grep -q 'opencode-shell-strategy' ~/.config/opencode/opencode.jsonc
       (instructions URL present)
-    - opencode run -m opencode/glm-5.3-flash-free "Reply with exactly: OK"
+    - opencode run -m opencode-go/beam-free "Reply with exactly: OK"
       (verifies free fallback works end-to-end)
     - opencode run "List the files in this repo and read one file"
       (verifies repo reading)
@@ -184,8 +187,8 @@
     - test -f ~/.config/opencode/plugins/rtk.ts && grep -q
       'exclude_commands' ~/.config/rtk/config.toml
     - Plugin actually rewrites: `bash ~/omochi/scripts/smoke.sh` (it runs one
-      bash command through opencode and fails unless the server log shows the
-      `rtk ` prefix)
+      shell command through opencode and fails unless `rtk gain` shows a new
+      processed command; OpenCode 2.3+ no longer logs `spawning process`)
     - Windows: run the same checks with the "Platform notes" equivalents
       (Select-String instead of grep, Test-Path instead of test -f,
       `powershell -ExecutionPolicy Bypass -File ~/omochi/scripts/smoke.ps1`
@@ -207,7 +210,7 @@
   `opencode plugin add <plugin>` (installed files live under
   `~/.cache/opencode/packages/<plugin>@<version>/node_modules/`).
 - If opencode-go reports "Insufficient balance", top up at the workspace
-  billing page; free fallbacks (glm-5.3-flash-free) keep working meanwhile.
+  billing page; free fallbacks (opencode-go/beam-free) keep working meanwhile.
 ```
 
 ### Known traps (from a real setup, 2026-08-01; updated 2026-10-21)
@@ -238,9 +241,9 @@
    every rewrite: commands run unrewritten while `rtk rewrite` itself looks
    correct in a smoke test. Gate on stdout, not the exit status, and pass the
    command as an argv array (interpolating it into a shell string re-expands
-   `$()` inside the agent's own command). Proof: run one bash command through
-   opencode, then `grep "spawning process" ~/.local/share/opencode/log/opencode.log | tail -1`
-   must show the `rtk ` prefix.
+   `$()` inside the agent's own command). Proof: run one shell command through
+   opencode, then check that `rtk gain -f json` shows a higher `total_commands`
+   (OpenCode 2.3+ no longer logs `spawning process`).
 6. **opencode 2.0 is not on winget (verified 2026-10-14)** — the winget
    package (SST.opencode) stops at 1.18.x, so OpenCode 2.0+ on Windows comes
    from `npm install -g @opencode/cli` or the standalone
