@@ -10,8 +10,8 @@
    `--dry-run`/`-DryRun`; `~/omochi` and any replaced config file are backed
    up first (`~/omochi.bak-*`, `<file>.bak-*`).
 2. Manual and interactive, therefore not automatable:
-   - `opencode auth login` — select the opencode-go provider (and OpenCode Zen
-     for free fallback models).
+   - `opencode auth login` — pick "OpenCode", which covers the Go
+     models and the free models (OpenCode 2.4+).
    - optionally export the `OPENCODE_API_KEY` env var persistently
      (`set -Ux` in fish; `setx` on Windows, then a new terminal), for when the
      key must come from the environment instead of the stored login. Never
@@ -60,7 +60,7 @@
 
 ## When a setup breaks
 
-- Free fallbacks (`opencode-go/beam-free`) continue to work after a
+- Free fallbacks (any live `*-free` model from `opencode models`) continue to work after a
   provider balance or subscription error; `opencode auth login` restores the
   opencode provider.
 - Plugin breakage after an upgrade: `opencode plugin remove <plugin>` and then
@@ -76,6 +76,5 @@
 - Model discovery needs raw output: `opencode models` must not be wrapped by
   rtk (excluded in the rtk config:
   `~/.config/rtk/config.toml`, Windows: `%APPDATA%\rtk\config.toml`); when a
-  wrapped command fails, read the `rtk recall <hash>` hint instead of
-  re-running (tee logs under `~/.local/share/rtk/tee/` are the Unix legacy
-  mode).
+  wrapped command fails, read the file in its `[full output: <path>]` hint
+  (under `~/.local/share/rtk/tee/`) instead of re-running.

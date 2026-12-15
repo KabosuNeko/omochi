@@ -63,27 +63,18 @@ loads global locations. The setup scripts install this repository's skills into
 - `aspnet-mvc-framework`
 - `bash-scripting`
 - `bug-hunt`
-- `code-review`
 - `database-architect`
 - `docker-expert`
-- `docs-reader`
 - `frontend-design`
 - `git-workflow`
 - `grill-me`
 - `i-have-adhd`
 - `linux-sysadmin`
-- `ponytail`
-- `ponytail-audit`
-- `ponytail-debt`
-- `ponytail-gain`
-- `ponytail-help`
-- `ponytail-review`
 - `python-ai`
 - `quickshell`
 - `refactor-human-code`
 - `security-audit`
 - `test-writer`
-- `typesafe-ai`
 
 Run `./scripts/validate.sh` after adding or changing a skill. Validation fails
 when this list and the skill directories drift apart, when front matter is
@@ -91,17 +82,21 @@ malformed, or when a skill hardcodes a model ID.
 
 ## External skill sources
 
-Not vendored here: install one individually when a task needs it. The ponytail
-family and `i-have-adhd` are the exceptions - they are vendored. Checked 2026-10-21.
+Not vendored here: install one individually when a task needs it.
+`i-have-adhd` is the vendored exception. Checked 2026-12-15.
 
 - addyosmani/agent-skills (MIT) - production-grade skills whose coverage omochi
   lacks: observability, performance, CI/CD, deprecation and migration, context
   engineering, architecture decision records.
-- DietrichGebert/ponytail (MIT) - upstream of the six vendored ponytail skills
-  (v5.2.0) and of the ladder in `templates/global-AGENTS.md`; v5 renamed the
-  code marker to `shortcut:` (ponytail-debt still finds older `ponytail:`
-  ones). Its OpenCode plugin (codebase map, slash commands) is intentionally
-  not installed.
+- DietrichGebert/ponytail (MIT) - installed as the OpenCode plugin
+  `@dietrichgebert/ponytail@latest` (not vendored since 2026-12-15): it
+  injects the ruleset every turn and ships the `ponytail`, `ponytail-review`,
+  `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`, and
+  `ponytail-task-to-pr` skills plus matching `/ponytail-*` commands. A
+  same-named copy in `~/.agents/skills` shadows the plugin's version.
+- TypeSafe `typesafe-ai` skill (MIT) - Jev System One decision models;
+  removed from omochi 2026-12-15 as niche, reinstall from docs.typesafe.ai
+  when a project uses TypeSafe.
 - obra/superpowers (MIT) - methodology skills: brainstorming, systematic
   debugging, TDD, subagent-driven development, worktrees.
 - Graphify-Labs/graphify (Apache-2.0) - builds a local knowledge graph from a

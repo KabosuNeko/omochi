@@ -10,7 +10,7 @@ an opencode setup that just works.
 curl -fsSL https://raw.githubusercontent.com/KabosuNeko/omochi/main/setup.sh | bash
 
 # then (manual, cannot be automated):
-opencode auth login                        # opencode-go + OpenCode Zen (stores the key)
+opencode auth login                        # pick "OpenCode" (covers Go + free models; stores the key)
 set -Ux OPENCODE_API_KEY "sk-..."          # optional: only for env-based auth
 
 # AI-driven setup: discovers models, writes configs,
@@ -25,7 +25,7 @@ opencode run "$(cat ~/omochi/opencode-setup-prompt.md)"
 powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/KabosuNeko/omochi/main/setup.ps1 | iex"
 
 # then (manual, cannot be automated):
-opencode auth login                        # opencode-go + OpenCode Zen (stores the key)
+opencode auth login                        # pick "OpenCode" (covers Go + free models; stores the key)
 setx OPENCODE_API_KEY "sk-..."             # optional: only for env-based auth
 
 # AI-driven setup: discovers models, writes configs,
@@ -39,7 +39,7 @@ opencode run "$(Get-Content $HOME\omochi\opencode-setup-prompt.md -Raw)"
 - `setup.sh` — Linux bootstrap installer (opencode, bun, rtk; installs skills, templates, global AGENTS.md, and the rtk plugin; `--dry-run`/`--repo`)
 - `setup.ps1` — Windows bootstrap installer (`-DryRun`/`-Repo`): npm or standalone opencode 2.0, bun via the official installer, rtk via winget or the prebuilt binary
 - `AGENTS.md` + `SPEC.md`/`ROADMAP.md`/`TASKS.md` — repo maintenance and project docs
-- `.agents/skills/` — 25 specialized skills installed to `~/.agents/skills/` by the setup scripts
+- `.agents/skills/` — 16 specialized skills installed to `~/.agents/skills/` by the setup scripts
 - `plugins/rtk.ts` — opencode plugin that rewrites bash/shell commands through rtk
 - `templates/project-docs/` — SPEC/ROADMAP/TASKS/AGENTS
 - `templates/global-AGENTS.md` — global `~/.config/opencode/AGENTS.md`

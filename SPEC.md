@@ -77,7 +77,9 @@ that installs and re-runs itself.
   context compaction without brittle third-party framework layers.
 - The setup prompt adds remote `instructions`
   (opencode-shell-strategy, non-interactive shell rules) and configures
-  plannotator (`@plannotator/opencode`) for visual plan review.
+  plannotator (`@plannotator/opencode`) for visual plan review and ponytail
+  (`@dietrichgebert/ponytail`) for the minimal-change rules, review, and
+  audit skills. omp gets no ponytail (it cannot load OpenCode plugins).
 
 ## Security and privacy
 

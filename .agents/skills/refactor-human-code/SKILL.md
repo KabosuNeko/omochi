@@ -33,6 +33,6 @@ sake.
 ## Verification
 
 After the refactor: run the full test suite + build, then run an independent
-verification pass (via `code-review`) before considering it done.
+verification pass (the `ponytail-review` skill from the ponytail plugin) before considering it done.
 
 Adapted from the Karpathy-inspired guidelines (MIT): github.com/multica-ai/andrej-karpathy-skills

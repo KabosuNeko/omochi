@@ -5,7 +5,7 @@ set -euo pipefail
 # it is not part of the CI gate. Override the model with OMOCHI_SMOKE_MODEL.
 
 command_under_test="git status --short ."
-model="${OMOCHI_SMOKE_MODEL:-opencode-go/beam-free}"  # free Go model; opencode free models need the privacy opt-in
+model="${OMOCHI_SMOKE_MODEL:-opencode/deepseek-v4.1-flash-free}"  # free model; may need the workspace privacy opt-in
 
 for tool in opencode rtk; do
   if ! command -v "$tool" >/dev/null 2>&1; then

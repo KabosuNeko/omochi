@@ -91,3 +91,7 @@
   - Acceptance criteria: skill installed by `setup.sh`; `validate.sh` and `test-install.sh` green.
 - [x] Trim the MCP footprint to `context7-remote`; native webfetch/websearch handle web retrieval.
   - Acceptance criteria: `opencode mcp list` shows no local fetch MCP; `docs-reader` points at native web tools; `validate.sh` green.
+- [x] Refresh for OpenCode 2.5 / rtk 0.45: replace the retired `beam-free` / `opencode-go/hy4-flash-free` refs, document the single "OpenCode" auth option (2.4+), add the `rtk init --opencode` overwrite trap, switch `cp -r` to `cp -R` (ShellCheck SC2336), and stop the node/npx bun shims from shadowing a real Node.js.
+  - Acceptance criteria: `validate.sh` and `test-install.sh` green; `smoke.sh` passes on 2.5 with `opencode/deepseek-v4.1-flash-free`.
+- [x] Phase 6 trim: install ponytail as the OpenCode plugin (`@dietrichgebert/ponytail@latest`, v5.4.0) instead of vendoring it; drop `code-review` (shadowed `ponytail-review`), `docs-reader`, and `typesafe-ai` (16 skills); replace the ladder in `templates/global-AGENTS.md` with a pointer to the plugin; correct the rtk failure hint (`[full output: <path>]`, rtk 0.45 has no `recall`); stop OpenCode loading `~/.claude/skills` via the service env `OPENCODE_DISABLE_CLAUDE_CODE_SKILLS=1`.
+  - Acceptance criteria: `opencode api skill.list` shows the 7 ponytail skills from the plugin cache and nothing under `~/.claude`; `opencode api command.list` lists the `/ponytail-*` commands; `validate.sh` and `test-install.sh` green.

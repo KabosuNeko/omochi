@@ -63,7 +63,7 @@ provision_tree() {
   local src="$1" dst="$2"
   if "$dry_run" || [[ -d "$src" ]]; then
     run mkdir -p "$dst"
-    run cp -r "$src/." "$dst/"
+    run cp -R "$src/." "$dst/"
   else
     printf 'warning: %s is missing; nothing installed into %s\n' "$src" "$dst" >&2
   fi
@@ -119,6 +119,11 @@ if [[ -x "$HOME/.bun/bin/bun" ]]; then
   run mkdir -p "$HOME/.local/bin"
   run ln -sf "$HOME/.bun/bin/bun" "$HOME/.local/bin/bun"
   run ln -sf "$HOME/.bun/bin/bunx" "$HOME/.local/bin/bunx"
+fi
+
+# Shim node/npx onto bun only when no real Node.js exists: the shims would shadow it.
+real_node="$(type -ap node | grep -vx "$HOME/.local/bin/node" || true)"
+if [[ -x "$HOME/.bun/bin/bun" && -z "$real_node" ]]; then
   run ln -sf "$HOME/.bun/bin/bun" "$HOME/.local/bin/node"
   if [[ ! -e "$HOME/.local/bin/npx" || -L "$HOME/.local/bin/npx" ]]; then
     run rm -f "$HOME/.local/bin/npx"
@@ -181,7 +186,7 @@ cat <<'EOF'
 Bootstrap done. Manual steps (interactive / secret, cannot be automated):
 
   1. fish_add_path ~/.local/bin     # fish; ensure rtk is in PATH if not already
-  2. opencode auth login            # select opencode-go (and OpenCode Zen for free models)
+  2. opencode auth login            # pick "OpenCode" (covers Go + free models)
   3. (optional) set -Ux OPENCODE_API_KEY "sk-..."   # env-based auth only; step 2 already stores the key
   4. opencode run "$(cat ~/omochi/opencode-setup-prompt.md)"
                                     # AI-driven setup: discovers models, writes configs,

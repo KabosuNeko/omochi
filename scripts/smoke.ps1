@@ -10,7 +10,7 @@ $commandUnderTest = 'git status --short .'
 if ($env:OMOCHI_SMOKE_MODEL) {
   $model = $env:OMOCHI_SMOKE_MODEL
 } else {
-  $model = 'opencode-go/beam-free'  # free Go model; opencode free models need the privacy opt-in
+  $model = 'opencode/deepseek-v4.1-flash-free'  # free model; may need the workspace privacy opt-in
 }
 
 function Fail([string]$Message) {

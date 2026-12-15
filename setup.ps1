@@ -195,7 +195,7 @@ Write-Host @'
 
 Bootstrap done. Manual steps (interactive / secret, cannot be automated):
 
-  1. opencode auth login            # select opencode-go (and OpenCode Zen for free models)
+  1. opencode auth login            # pick "OpenCode" (covers Go + free models)
   2. (optional) setx OPENCODE_API_KEY "sk-..."   # env-based auth only; new terminal required
   3. opencode run "$(Get-Content $HOME\omochi\opencode-setup-prompt.md -Raw)"
                                     # AI-driven setup: discovers models, writes configs,

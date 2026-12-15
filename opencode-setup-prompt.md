@@ -1,7 +1,7 @@
 # OpenCode Setup Prompt — Self-Updating Edition
 
-> Created: 2026-08-01 · Updated: 2026-10-21 (model references and Windows notes) ·
-> OpenCode: 2.0+ · OS: CachyOS (Arch, fish) and Windows 11 (PowerShell)
+> Created: 2026-08-01 · Updated: 2026-12-15 (free model refs, auth flow, rtk trap) ·
+> OpenCode: 2.0+ (verified on 2.5) · OS: CachyOS (Arch, fish) and Windows 11 (PowerShell)
 > Note: Every model ID in this prompt is a REFERENCE ONLY, valid at the time of
 > writing. When running, the agent MUST discover live models (step 0) and
 > substitute any ID that no longer exists.
@@ -65,8 +65,10 @@
    the step 4 discovery):
    - model: <main> · small_model: <worker>
    - agent: {"plan": {"model": "<planner>", "mode": "primary"}}
-   - plugin: [["@plannotator/opencode@latest", {"workflow": "plan-agent", "planningAgents": ["plan"]}]]
-     (plannotator runs on the plan agent. OpenCode 2.0 handles multi-agent,
+   - plugin: [["@plannotator/opencode@latest", {"workflow": "plan-agent", "planningAgents": ["plan"]}], "@dietrichgebert/ponytail@latest"]
+     (plannotator runs on the plan agent; ponytail injects the minimal-change
+     rules every turn and ships the ponytail skills and /ponytail-* commands.
+     The key is the singular `plugin`, even on 2.5. OpenCode 2.0 handles multi-agent,
      worktrees, and context compaction natively; no external OMO, worktree,
      or dcp plugins are required)
    - instructions (non-plugin shell rules, remote):
@@ -85,12 +87,13 @@
     only earn their cost at specialized niches); cheap flash variants
     with long limits (e.g. glm-5.3-flash) are fair game. Every
     agent/category fallback chain MUST end with a live free model
-    (opencode-go/beam-free or opencode-go/hy4-flash-free) so the setup
-    keeps working on zero balance.
+    (e.g. opencode/deepseek-v4.1-flash-free) so the setup
+    keeps working on zero balance. Pick it from the live `*-free` lines and
+    confirm it answers (step 13); free IDs rotate often.
     | Role | Selection criteria (priority order) | 2026 reference |
     |---|---|---|
     | Main coding (complex logic, architecture, heavy generation) | Cheapest fast reasoning on Go with long limits (prioritize deepseek-v4.1-flash for lowest cost & latency; fallback: deepseek-v4-pro, qwen3.8-max) | deepseek-v4.1-flash (fallback: deepseek-v4-pro, qwen3.8-max) |
-    | Worker (small_model: autocomplete, boilerplate, light tasks) | Cheapest live free model with long limits. Prefer the OpenCode Go provider (opencode-go/beam-free, opencode-go/hy4-flash-free); opencode-provider free models may be blocked by the workspace privacy setting | beam-free (fallback: opencode-go/hy4-flash-free, opencode-go/deepseek-v4.1-flash) |
+    | Worker (small_model: autocomplete, boilerplate, light tasks) | Cheapest live free model with long limits. Any live `*-free` model that answers a one-line run; free models may be blocked by the workspace privacy setting | opencode/deepseek-v4.1-flash-free (fallback: opencode-go/muse-ember-1.1-free, opencode-go/deepseek-v4.1-flash) |
     | Planner/Reviewer (deep reading, planning, code review) | Cheap code-capable on Go, long context (1M), vision is a plus | qwen3.7-plus (fallback: qwen3.8-max, deepseek-v4.1-flash, deepseek-v4-pro) |
    For EACH role: run `opencode models` and confirm the provider/model line
    exists; if missing, pick the closest per criteria and log the substitution.
@@ -101,22 +104,31 @@
    experimental hooks, and version breakages on OS updates.
 6. Multi-Agent & Skill Specialization:
    - Primary coding agent uses <main> (cheapest fast reasoning on Go).
-   - Background worker & title generator use <worker> (free beam-free or another live free model).
+   - Background worker & title generator use <worker> (a live free model).
    - Plan agent uses <planner> (code-capable Qwen on Go).
-    - All persona roles (code review, bug hunting, docs reading, frontend design,
-     quickshell, test writing, refactoring, containerization, db architecture,
-     api design, git workflow, security audit, typesafe AI) are cleanly fulfilled by omochi's
-     25 specialized skills under ~/.agents/skills/.
- 7. Optional free-tier fallback: run `opencode auth login` and select
-    "OpenCode Zen". Free opencode-provider models may require enabling
-    "Allow free endpoints that train on request data" in the workspace
-    privacy settings; when blocked, use the Go provider's free models
-    (opencode-go/beam-free, opencode-go/hy4-flash-free).
+   - Persona roles (bug hunting, frontend design, quickshell, test writing,
+     refactoring, containerization, db architecture, api design, git workflow,
+     security audit) come from omochi's 16 skills under ~/.agents/skills/;
+     review, audit, and shortcut-debt come from the ponytail plugin.
+ 7. Free-tier fallback: since OpenCode 2.4 `opencode auth login` has one
+    "OpenCode" option that covers the Go and the free models. Free models may
+    require enabling "Allow free endpoints that train on request data" in the
+    workspace privacy settings; when blocked, try the Go provider's `*-free`
+    models from `opencode models`.
  8. Specialized skills: setup.sh installed the repository's skill set into
     ~/.agents/skills/<name>/SKILL.md. Verify; never re-author skill content.
-    - Source of truth: ~/omochi/.agents/skills/ (25 skills, listed in
+    - Source of truth: ~/omochi/.agents/skills/ (16 skills, listed in
       docs/SKILLS.md). `ls ~/.agents/skills` must show the same names, and each
       directory needs a SKILL.md with name + description front matter.
+    - The setup script never prunes: delete any ponytail*, code-review,
+      docs-reader, or typesafe-ai copy left in ~/.agents/skills or
+      ~/.claude/skills, or it shadows the plugin's newer ponytail skills
+      (OpenCode keeps the first skill per name, and ~/.agents/skills wins).
+    - Stop OpenCode loading Claude Code's skills (~/.claude/skills, including
+      Claude.ai cloud-synced ones that do nothing here):
+      `opencode service set env OPENCODE_DISABLE_CLAUDE_CODE_SKILLS 1` then
+      `opencode service restart`. Verify with `opencode api skill.list` (no
+      path under ~/.claude) and `opencode api command.list` (ponytail-*).
     - If a skill is missing or stale, run exactly one deterministic command:
       `cp -r ~/omochi/.agents/skills/. ~/.agents/skills/` (Windows: the copy
       equivalent in "Platform notes"). If ~/omochi is absent, run setup.sh
@@ -163,9 +175,9 @@
       factory function" for it, which is harmless).
     - Degrades safely: plugin disables itself if rtk is missing from PATH;
       rewrite errors pass the command through unchanged. On command failure
-      rtk stores the full output and prints a `rtk recall <hash>` hint
-      (`rtk recall --list` lists entries; tee files under
-      ~/.local/share/rtk/tee/ are the Unix legacy mode).
+      rtk saves the full output under ~/.local/share/rtk/tee/ and prints a
+      `[full output: <path>]` hint; `rtk proxy <cmd>` runs a command
+      unfiltered.
     - Uninstall: delete ~/.config/opencode/plugins/rtk.ts and the rtk binary
       (Linux: rm -f ~/.local/bin/rtk; Windows: winget uninstall rtk-ai.rtk)
 12. Review the diff of EVERY changed file against its backup, highlighting
@@ -178,11 +190,12 @@
       or `opencode plugin list`, they print nothing in 2.2.x even when loaded
     - grep -q 'opencode-shell-strategy' ~/.config/opencode/opencode.jsonc
       (instructions URL present)
-    - opencode run -m opencode-go/beam-free "Reply with exactly: OK"
+    - opencode run -m <worker> "Reply with exactly: OK"
       (verifies free fallback works end-to-end)
     - opencode run "List the files in this repo and read one file"
       (verifies repo reading)
-    - confirm skills are discovered from ~/.agents/skills
+    - `opencode api skill.list`: omochi skills from ~/.agents/skills, ponytail
+      skills from the plugin cache, nothing under ~/.claude
     - rtk --version && rtk rewrite "git status" (expect: "rtk git status")
     - test -f ~/.config/opencode/plugins/rtk.ts && grep -q
       'exclude_commands' ~/.config/rtk/config.toml
@@ -210,7 +223,10 @@
   `opencode plugin add <plugin>` (installed files live under
   `~/.cache/opencode/packages/<plugin>@<version>/node_modules/`).
 - If opencode-go reports "Insufficient balance", top up at the workspace
-  billing page; free fallbacks (opencode-go/beam-free) keep working meanwhile.
+  billing page; free fallbacks (the live free <worker>) keep working meanwhile.
+- If any model errors with "This API key has expired", create a new key in
+  the OpenCode console (signing in again does not renew it) and store it
+  with `opencode auth login`.
 ```
 
 ### Known traps (from a real setup, 2026-08-01; updated 2026-10-21)
@@ -226,8 +242,8 @@
    Claude Code. Always exclude `opencode` in the rtk config (Linux:
    ~/.config/rtk/config.toml; Windows: %APPDATA%\rtk\config.toml) so model
    discovery keeps raw output. When a rewritten command fails, rtk prints a
-   `rtk recall <hash>` hint — read the stored output instead of re-running
-   (tee logs under ~/.local/share/rtk/tee/ are the Unix legacy mode). Check
+   `[full output: <path>]` hint (files under ~/.local/share/rtk/tee/) — read
+   it instead of re-running (rtk 0.45 has no `recall` command). Check
    `rtk gain` after a week; if savings are negligible: rtk init -g --uninstall.
 4. **Sequential Thinking with Native Reasoning Models** — when using models
    with built-in CoT reasoning (DeepSeek Pro/R1, Qwen Reasoning), having the
@@ -257,3 +273,8 @@
    2026-10-14)** — on Windows execSync runs through cmd.exe, which has no
    `which`, so the old probe disabled the plugin silently. Keep the
    spawnSync-based probe so the plugin works on both platforms.
+9. **`rtk init --opencode` overwrites the omochi plugin (verified 2026-12-15,
+   rtk 0.45)** — it writes rtk's own V1-API plugin (`tool.execute.before`) to
+   the same `~/.config/opencode/plugins/rtk.ts`. Never pass `--opencode`; if it
+   ran, re-run the setup script to restore the V2 plugin. `rtk init -g --show`
+   reporting "OpenCode: plugin installed" only means the file exists.
