@@ -20,7 +20,7 @@ target project, then run the bundled helper against the nearest Quickshell
 config root:
 
 ```sh
-quickshell_skill_dir="$HOME/.config/opencode/skills/quickshell"
+quickshell_skill_dir="$HOME/.agents/skills/quickshell"
 "$quickshell_skill_dir/scripts/quickshell-qmllint"
 ```
 

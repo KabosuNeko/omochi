@@ -78,6 +78,27 @@
    - mcp (minimal footprint; rely on native file/git/search/web tools):
      - context7-remote: remote https://mcp.context7.com/mcp (live SDK & library docs, zero local CPU/RAM overhead)
      (Avoid redundant local MCPs like filesystem, git-mcp, memory, fetch, or sequential-thinking — OpenCode 2.0 native tools and model thinking are strictly superior and consume fewer tokens)
+   - permission (destructive commands stay denied even under `--auto`):
+     {"bash": {
+       "git push --force*": "deny",
+       "git push -f*": "deny",
+       "git push * --force*": "deny",
+       "git push * -f*": "deny",
+       "git reset --hard*": "deny",
+       "git clean*": "deny",
+       "gh repo delete*": "deny",
+       "rtk git push --force*": "deny",
+       "rtk git push -f*": "deny",
+       "rtk git push * --force*": "deny",
+       "rtk git push * -f*": "deny",
+       "rtk git reset --hard*": "deny",
+       "rtk git clean*": "deny",
+       "rtk gh repo delete*": "deny"
+     }}
+     (TRAP: the rtk plugin rewrites the command before the permission check,
+     so every rule needs its `rtk ` twin; without it a force-push went
+     through, verified 2026-12-16 on OpenCode 2.5. Merge with existing
+     permission rules; the last match wins)
    - NEVER hardcode API keys: use {env:VAR} or auth.json only
 4. Assign models by role (pick from the live list; names in brackets are
     current-model references only). PRICING POLICY: prefer cheap opencode-go
@@ -169,7 +190,10 @@
     - Other agents (skip each one that is not installed):
       Claude Code (`~/.claude` exists): `rtk init -g --hook-only --auto-patch`
       patches ~/.claude/settings.json; `rtk init -g --show` then reports the
-      hook. omp (`~/.omp/agent` exists): `PI_CODING_AGENT_DIR=~/.omp/agent
+      hook. Also merge the step 3 `permission` patterns into
+      `permissions.deny` there as `Bash(<pattern>)`, `rtk ` twins included
+      (Claude Code checks the rewritten command too; verified 2026-12-16).
+      omp (`~/.omp/agent` exists): `PI_CODING_AGENT_DIR=~/.omp/agent
       rtk init -g --agent pi` writes ~/.omp/agent/extensions/rtk.ts (omp
       cannot use the opencode plugin; it logs "does not export a valid
       factory function" for it, which is harmless).

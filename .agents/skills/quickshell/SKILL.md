@@ -46,7 +46,7 @@ From the target project root, set the resolved absolute skill directory and
 lint all QML under the nearest `shell.qml` root:
 
 ```sh
-quickshell_skill_dir="$HOME/.config/opencode/skills/quickshell"
+quickshell_skill_dir="$HOME/.agents/skills/quickshell"
 "$quickshell_skill_dir/scripts/quickshell-qmllint"
 ```
 

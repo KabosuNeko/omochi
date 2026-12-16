@@ -19,10 +19,11 @@ that installs and re-runs itself.
   `~/omochi`, and installs the repo's skills, templates, global `AGENTS.md`,
   and rtk plugin — idempotent, with `--dry-run`, `--repo <url>`, and backup of
   any `~/omochi` or managed file it replaces.
-- Claude Code and omp share the same skills, global rules, and rtk rewrite:
+- Claude Code shares the skills, global rules, and rtk rewrite; omp shares
+  the skills and rtk rewrite:
   when `~/.claude` exists the setup scripts mirror the skills into
   `~/.claude/skills/` and the global rules into `~/.claude/CLAUDE.md`; omp
-  discovers `~/.agents/skills/` and `~/.config/opencode/AGENTS.md` itself. The
+  discovers `~/.agents/skills/` itself but reads only its own AGENTS.md. The
   setup prompt installs the rtk hook for each agent that is present.
 - `setup.ps1` mirrors the bootstrap on Windows (PowerShell 5.1+): opencode 2.0
   via npm (`@opencode/cli`) or the standalone zip, bun via the official
@@ -79,7 +80,7 @@ that installs and re-runs itself.
   (opencode-shell-strategy, non-interactive shell rules) and configures
   plannotator (`@plannotator/opencode`) for visual plan review and ponytail
   (`@dietrichgebert/ponytail`) for the minimal-change rules, review, and
-  audit skills. omp gets no ponytail (it cannot load OpenCode plugins).
+  audit skills. omp would need its own install; that is not managed here.
 
 ## Security and privacy
 
