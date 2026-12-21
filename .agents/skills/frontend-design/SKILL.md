@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Design-first frontend work — establish visual direction (typography, color palette, spacing, layout) before implementation, with strict anti-slop craftsmanship filters. Use for UI tasks, styling, components, landing pages, or "make it look good" requests.
+description: Design-first frontend work - establish visual direction (typography, color palette, spacing, layout) before implementation, with strict anti-slop craftsmanship filters. Use for UI tasks, styling, components, landing pages, or "make it look good" requests.
 compatibility: opencode
 ---
 
@@ -18,7 +18,7 @@ visual direction is explicit.
    cohesive palettes, purposeful hierarchy.
 3. Sketch the layout (wireframe in text/ASCII or in code comments) before
    touching styles.
-4. Implement with the existing stack only — check the project's package.json
+4. Implement with the existing stack only - check the project's package.json
    / build config before adding any dependency.
 5. Verify responsive behavior at 375px / 768px / 1280px and check contrast.
 6. Keep every change focused on the requested UI; do not refactor unrelated

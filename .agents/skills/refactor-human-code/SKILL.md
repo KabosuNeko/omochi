@@ -20,7 +20,7 @@ sake.
 - Behavioral preservation: before/after test suite must be green (add tests
   first if none exist).
 - Scope discipline: refactor only what the task names; no drive-by changes.
-  The test: every changed line traces directly to the stated goal — a line
+  The test: every changed line traces directly to the stated goal - a line
   that needs a second justification gets dropped.
 - Size check: if the refactored result is 200 lines where 50 would do,
   collapse it; apply this only inside the named scope.

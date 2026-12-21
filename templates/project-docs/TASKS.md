@@ -9,8 +9,6 @@
   - Manual validation:
   - Dependencies or blockers:
 
-## Completed
-
-Move tasks here only after their acceptance criteria and required validation
-pass. Record skipped validation and residual risk instead of marking incomplete
-work done.
+Remove a task once its acceptance criteria and required validation pass and it
+is merged; git history is the record of finished work. Keep a task open while
+validation is skipped or risk remains, and say so in it.

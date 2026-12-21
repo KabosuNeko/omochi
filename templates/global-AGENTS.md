@@ -30,6 +30,7 @@ The ponytail plugin injects the minimal-change ruleset every turn (OpenCode:
 ## Command Execution & RTK Strategy
 - Shell commands are rewritten through `rtk` automatically; do not prefix `rtk` by hand.
 - When compressed output hides a needed detail, read the file in its `[full output: <path>]` hint (under `~/.local/share/rtk/tee/`) instead of re-running; `rtk proxy <cmd>` runs a command unfiltered.
+- Agent shells have no TTY: use non-interactive forms (`-y`, `--no-edit`, `sudo -n`, `ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new`) and never open an editor or pager.
 - Library, framework, or API questions: pull current docs (context7 MCP or web fetch) instead of answering from memory.
 
 ## Verification & Debugging

@@ -1,6 +1,6 @@
 ---
 name: quickshell
-description: Build, lint, and troubleshoot Quickshell QML configurations or source builds. Use for shell.qml, Quickshell modules, qmllint setup, runtime validation, packaging, version-matched API guidance, and adapting Quickshell shells across compositors (Hyprland, niri, Sway). Triggers: quickshell, qs, qmllint, qmlls, shell.qml, PanelWindow, IpcHandler, WlrLayershell, Quickshell.Services, adapting Hyprland shell to niri/Sway, rewriting Hyprland-specific QML imports.
+description: 'Build, lint, and troubleshoot Quickshell QML configurations or source builds. Use for shell.qml, Quickshell modules, qmllint setup, runtime validation, packaging, version-matched API guidance, and adapting Quickshell shells across compositors (Hyprland, niri, Sway). Triggers: quickshell, qs, qmllint, qmlls, shell.qml, PanelWindow, IpcHandler, WlrLayershell, Quickshell.Services, adapting Hyprland shell to niri/Sway, rewriting Hyprland-specific QML imports.'
 compatibility: opencode
 ---
 
@@ -75,14 +75,17 @@ cmake --install build
 When adapting a shell across compositors:
 
 - `Quickshell.Hyprland` (Hyprland only) provides `Hyprland.workspaces`,
-  `Hyprland.focusedWorkspace`, `Hyprland.dispatch(...)`, and
-  `ToplevelManager.activeToplevel`. None of these exist for niri/Sway.
+  `Hyprland.focusedWorkspace`, and `Hyprland.dispatch(...)`. None of these
+  exist for niri/Sway.
+- `ToplevelManager.activeToplevel` comes from `Quickshell.Wayland`, not the
+  Hyprland module. Keep it.
 - For niri: replace with `Process` calls to `niri msg --json workspaces`,
   `niri msg --json windows`, and `niri msg action focus-workspace <id>`.
   Poll via `Timer` + `Process` for workspace state; parse JSON via
   `StdioCollector` + `JSON.parse`.
-- For Sway: use `swaymsg -t get_workspaces`, `swaymsg -t get_tree`,
-  `swaymsg focus workspace <n>`.
+- For Sway: use the native `Quickshell.I3` module (`I3.workspaces`,
+  `I3.focusedWorkspace`, `I3.dispatch("workspace number <n>")`); fall back to
+  `swaymsg -t get_tree` only for data it does not expose.
 - `WlrLayershell.layer`, `keyboardFocus`, `exclusiveZone`, and `margins` are
   compositor-agnostic (layer-shell protocol). Keep them.
 - `Quickshell.Wayland`, `Quickshell.Services.UPower`,
@@ -101,6 +104,6 @@ When adapting a shell across compositors:
   failures until explicit import roots have been supplied.
 - Validate UI/runtime behavior in an actual compositor/Wayland session when
   windows, panels, focus, IPC, or services are involved.
-- When adapting compositor-specific imports (Hyprland → niri/Sway), always
+- When adapting compositor-specific imports (Hyprland -> niri/Sway), always
   remove the `import Quickshell.Hyprland` line and replace every usage site
   with the target compositor's IPC. Do not leave dead imports.

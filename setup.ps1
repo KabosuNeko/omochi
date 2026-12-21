@@ -3,7 +3,7 @@
 # omochi bootstrap (Windows): install opencode + bun + rtk, fetch this repo,
 # and install the repo's skills, templates, global AGENTS.md, and rtk plugin.
 # Model discovery, opencode.jsonc, and the rtk config are done by the
-# AI-driven setup prompt — run it AFTER the manual steps below.
+# AI-driven setup prompt - run it AFTER the manual steps below.
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File setup.ps1 [-DryRun] [-Repo <url>]
@@ -33,7 +33,7 @@ function Test-Tool([string]$Name) {
 function Update-SessionPath {
   $machine = [Environment]::GetEnvironmentVariable('Path', 'Machine')
   $user = [Environment]::GetEnvironmentVariable('Path', 'User')
-  $env:PATH = "$machine;$user"
+  $env:PATH = "$machine;$user;$env:PATH"
 }
 
 function Add-UserPath([string]$Directory) {
@@ -67,8 +67,10 @@ function Install-ZipTool([string]$Url, [string]$Directory, [string]$ExeName) {
   }
 }
 
-# Copy a directory tree in place. Stale entries are not pruned; files the repo
-# no longer ships stay on the machine until removed by hand.
+# Copy a directory tree in place. Files that differ are kept in a timestamped
+# sibling of the tree, so agents do not discover the backups as skills. Stale
+# entries are not pruned; files the repo no longer ships stay on the machine
+# until removed by hand.
 function Install-Tree([string]$Source, [string]$Destination) {
   if (-not $DryRun -and -not (Test-Path -LiteralPath $Source)) {
     Write-Warning "$Source is missing; nothing installed into $Destination"
@@ -78,8 +80,23 @@ function Install-Tree([string]$Source, [string]$Destination) {
     Write-Host "+ copy $Source\* -> $Destination"
     return
   }
-  New-Item -ItemType Directory -Force -Path $Destination | Out-Null
-  Copy-Item -Path (Join-Path $Source '*') -Destination $Destination -Recurse -Force
+  $backup = "$Destination.bak-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+  $sourceRoot = (Get-Item -LiteralPath $Source).FullName
+  foreach ($file in Get-ChildItem -LiteralPath $sourceRoot -Recurse -File) {
+    $relative = $file.FullName.Substring($sourceRoot.Length + 1)
+    $installed = Join-Path $Destination $relative
+    if (Test-Path -LiteralPath $installed -PathType Leaf) {
+      if ((Get-FileHash -LiteralPath $file.FullName).Hash -eq (Get-FileHash -LiteralPath $installed).Hash) { continue }
+      $kept = Join-Path $backup $relative
+      New-Item -ItemType Directory -Force -Path (Split-Path -Parent $kept) | Out-Null
+      Copy-Item -LiteralPath $installed -Destination $kept -Force
+    }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $installed) | Out-Null
+    Copy-Item -LiteralPath $file.FullName -Destination $installed -Force
+  }
+  if (Test-Path -LiteralPath $backup) {
+    Write-Host ">> updated $Destination (kept replaced files in $backup)"
+  }
 }
 
 # Replace a single config file only when its contents differ, keeping a
@@ -89,14 +106,14 @@ function Install-File([string]$Source, [string]$Destination) {
     Write-Warning "$Source is missing; $Destination was not installed"
     return
   }
+  if ((Test-Path -LiteralPath $Source) -and (Test-Path -LiteralPath $Destination) -and
+    (Get-FileHash -LiteralPath $Source).Hash -eq (Get-FileHash -LiteralPath $Destination).Hash) { return }
   if ($DryRun) {
     Write-Host "+ copy $Source -> $Destination"
     return
   }
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Destination) | Out-Null
   if (Test-Path -LiteralPath $Destination) {
-    $same = (Get-FileHash -LiteralPath $Source).Hash -eq (Get-FileHash -LiteralPath $Destination).Hash
-    if ($same) { return }
     $backup = "$Destination.bak-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
     Copy-Item -LiteralPath $Destination -Destination $backup -Force
     Copy-Item -LiteralPath $Source -Destination $Destination -Force
@@ -129,9 +146,10 @@ if (-not (Test-Tool 'opencode')) {
   }
 }
 
-if (Test-Tool 'opencode') {
-  $versionLine = [string](@(& opencode --version 2>$null) | Select-Object -First 1)
-  $match = [regex]::Match($versionLine, '^(\d+)\.')
+if (-not $DryRun -and (Test-Tool 'opencode')) {
+  # No 2>$null: PowerShell 5.1 turns redirected stderr into a terminating error.
+  $versionLine = [string](@(& opencode --version) | Select-Object -First 1)
+  $match = [regex]::Match($versionLine, '(\d+)\.\d+')
   if ($match.Success -and [int]$match.Groups[1].Value -lt 2) {
     Write-Warning ("opencode {0} found, but omochi targets OpenCode 2.0+. Install it with: npm install -g @opencode/cli. If an older winget copy stays on PATH, remove it: winget uninstall SST.opencode" -f $versionLine)
   }
@@ -163,6 +181,12 @@ if (-not (Test-Tool 'rtk')) {
 $repoDir = Join-Path $HOME 'omochi'
 if (Test-Path -LiteralPath (Join-Path $repoDir '.git')) {
   Write-Host '>> ~/omochi already installed, skipping clone'
+  if ($Repo -or $env:AI_SETUP_REPO_URL) {
+    $origin = git -C $repoDir remote get-url origin
+    if ($origin -ne $RepoUrl) {
+      Write-Warning "ignoring repo $RepoUrl; ~/omochi already tracks $origin"
+    }
+  }
 } else {
   if (Test-Path -LiteralPath $repoDir) {
     $backup = "$repoDir.bak-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
@@ -205,5 +229,5 @@ Installed from this repo: ~/.agents/skills, ~/.config/opencode/AGENTS.md,
 ~/.config/opencode/templates/project-docs, ~/.config/opencode/plugins/rtk.ts,
 and, when ~/.claude exists, ~/.claude/skills and ~/.claude/CLAUDE.md.
 To update them:
-  git -C $HOME\omochi pull; pwsh $HOME\omochi\setup.ps1
+  git -C $HOME\omochi pull; powershell -ExecutionPolicy Bypass -File $HOME\omochi\setup.ps1
 '@

@@ -60,8 +60,8 @@ automatically.
 Read only the documents needed for the task:
 
 - `SPEC.md` for product requirements, boundaries, and acceptance criteria.
-- `ROADMAP.md` for ordered outcomes, risks, and phase exit criteria.
-- `TASKS.md` for the current phase, validation status, and remaining work.
+- `ROADMAP.md` for a summary of the project phases.
+- `TASKS.md` for open work.
 - `docs/SKILLS.md` when creating or changing skills.
 - `docs/LAYOUT.md` for discovery and installation boundaries.
 - `docs/WORKFLOW.md` when changing the setup workflow or this prompt.

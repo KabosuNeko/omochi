@@ -21,11 +21,8 @@ function Assert([bool]$Condition, [string]$Message) {
   if (-not $Condition) { Fail $Message }
 }
 
-if (Get-Command pwsh -ErrorAction SilentlyContinue) {
-  $psExe = (Get-Command pwsh).Source
-} else {
-  $psExe = (Get-Command powershell).Source
-}
+# Test setup.ps1 with the PowerShell that runs this script; CI runs 5.1 and 7.
+$psExe = (Get-Process -Id $PID).Path
 
 # Run setup.ps1 in a child process with an isolated HOME and PATH. setup.ps1
 # reads $HOME, which a child PowerShell resolves from the USERPROFILE env var.
@@ -87,7 +84,7 @@ try {
     Set-Content -Path (Join-Path $fakeBin "$tool.cmd") -Value ($lines -join "`r`n") -Encoding Ascii
   }
 
-  # Snapshot the working tree — not just HEAD — so setup.ps1 is exercised
+  # Snapshot the working tree - not just HEAD - so setup.ps1 is exercised
   # against uncommitted changes too.
   $snapshot = Join-Path $taskTestRoot 'repo'
   New-Item -ItemType Directory -Force -Path $snapshot | Out-Null
@@ -152,8 +149,19 @@ try {
   Assert ($agentsBackups.Count -eq 0) 're-running the installer backed up an unchanged AGENTS.md'
   'ok: re-running the installer keeps the skill set'
 
+  $oldBin = Join-Path $taskTestRoot 'old bin'
+  New-Item -ItemType Directory -Force -Path $oldBin | Out-Null
+  Set-Content -Path (Join-Path $oldBin 'opencode.cmd') -Value "@echo off`r`necho opencode v1.18.3" -Encoding Ascii
+  $result = Invoke-Setup -TestHome $idemHome -PathPrefix "$oldBin;$fakeBin" -RepoUrl 'file:///other'
+  Assert ($result.ExitCode -eq 0) "old-opencode run exited $($result.ExitCode): $($result.Output)"
+  Assert ($result.Output -match 'opencode v1\.18\.3 found') "installer did not warn about OpenCode 1.x: $($result.Output)"
+  Assert ($result.Output -match 'ignoring repo file:///other') "installer ignored the repo override silently: $($result.Output)"
+  Assert ($second.Output -notmatch 'found, but omochi|ignoring repo') "installer printed a needless warning: $($second.Output)"
+  'ok: OpenCode 1.x and an ignored repo are reported'
+
   $dirtyHome = Join-Path $taskTestRoot 'dirty home'
-  New-Item -ItemType Directory -Force -Path (Join-Path $dirtyHome 'omochi'), (Join-Path $dirtyHome '.config\opencode') | Out-Null
+  New-Item -ItemType Directory -Force -Path (Join-Path $dirtyHome 'omochi'), (Join-Path $dirtyHome '.config\opencode'), (Join-Path $dirtyHome '.agents\skills\bug-hunt') | Out-Null
+  Set-Content -Path (Join-Path $dirtyHome '.agents\skills\bug-hunt\SKILL.md') -Value 'my skill'
   Set-Content -Path (Join-Path $dirtyHome 'omochi\marker.txt') -Value 'user data'
   Set-Content -Path (Join-Path $dirtyHome '.config\opencode\AGENTS.md') -Value 'local edit'
   $result = Invoke-Setup -TestHome $dirtyHome -PathPrefix $fakeBin -RepoUrl $repoUrl
@@ -173,13 +181,23 @@ try {
   Assert ($sourceHash -eq $installedHash) 'AGENTS.md was not replaced with the template'
   'ok: a locally edited AGENTS.md is backed up then replaced'
 
+  $skillBackups = @(Get-ChildItem (Join-Path $dirtyHome '.agents') -Directory -Filter 'skills.bak-*' | Get-ChildItem -Recurse -File)
+  Assert ($skillBackups.Count -eq 1) "expected one backup of a locally edited skill, found $($skillBackups.Count)"
+  Assert ((Get-Content -LiteralPath $skillBackups[0].FullName -Raw).Trim() -eq 'my skill') 'skill backup did not preserve the local edit'
+  $sourceHash = (Get-FileHash (Join-Path $repoRoot '.agents\skills\bug-hunt\SKILL.md')).Hash
+  $installedHash = (Get-FileHash (Join-Path $dirtyHome '.agents\skills\bug-hunt\SKILL.md')).Hash
+  Assert ($sourceHash -eq $installedHash) 'locally edited skill was not replaced'
+  'ok: a locally edited skill is backed up outside the skill tree then replaced'
+
   $dryHome = Join-Path $taskTestRoot 'dry home'
   New-Item -ItemType Directory -Force -Path $dryHome | Out-Null
+  Remove-Item -LiteralPath $callsLog -Force -ErrorAction SilentlyContinue
   $result = Invoke-Setup -TestHome $dryHome -PathPrefix $fakeBin -RepoUrl $repoUrl -DryRun
   Assert ($result.ExitCode -eq 0) "dry run exited $($result.ExitCode): $($result.Output)"
   Assert (-not (Test-Path -LiteralPath (Join-Path $dryHome 'omochi'))) 'dry run created ~/omochi'
   Assert (-not (Test-Path -LiteralPath (Join-Path $dryHome '.agents'))) 'dry run created ~/.agents'
   Assert (-not (Test-Path -LiteralPath (Join-Path $dryHome '.config\opencode'))) 'dry run wrote to ~/.config/opencode'
+  Assert (-not (Test-Path -LiteralPath $callsLog)) 'dry run executed an installed tool'
   'ok: dry run changes nothing'
 
   $missingHome = Join-Path $taskTestRoot 'missing tools home'

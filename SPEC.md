@@ -17,8 +17,8 @@ that installs and re-runs itself.
 
 - `setup.sh` bootstraps opencode, bun, and rtk, clones the repo into
   `~/omochi`, and installs the repo's skills, templates, global `AGENTS.md`,
-  and rtk plugin — idempotent, with `--dry-run`, `--repo <url>`, and backup of
-  any `~/omochi` or managed file it replaces.
+  and rtk plugin - idempotent, with `--dry-run`, `--repo <url>`, and backup of
+  any `~/omochi`, skill, or managed file it replaces.
 - Claude Code shares the skills, global rules, and rtk rewrite; omp shares
   the skills and rtk rewrite:
   when `~/.claude` exists the setup scripts mirror the skills into
@@ -27,20 +27,21 @@ that installs and re-runs itself.
   setup prompt installs the rtk hook for each agent that is present.
 - `setup.ps1` mirrors the bootstrap on Windows (PowerShell 5.1+): opencode 2.0
   via npm (`@opencode/cli`) or the standalone zip, bun via the official
-  installer, rtk via winget or the prebuilt binary — same `-DryRun`/`-Repo`
+  installer, rtk via winget or the prebuilt binary - same `-DryRun`/`-Repo`
   options, backups, and idempotency as `setup.sh`.
 - `opencode-setup-prompt.md` is an AI-driven setup prompt that discovers live
   models, writes OpenCode 2.0 native configs, configures rtk, verifies the
-  installed files, and runs smoke tests. Re-running it is the auto-update path.
+  installed files, and runs smoke tests. Re-running it is the auto-update path:
+  it first pulls omochi and re-runs the setup script.
 - Configs must not contain hardcoded model IDs; committed references are role
   placeholders (`<main>`, `<worker>`, `<planner>`) or documented fallback
   examples.
 - Skills follow the opencode skill format (front matter `name`/`description`,
   name matching its directory).
-- `./scripts/validate.sh` gates the repository: required files, plugin
-  manifest, skill front matter and docs sync, template placeholders, Bash
-  syntax, ShellCheck, PowerShell parse checks, and no tracked credentials or
-  runtime files.
+- `./scripts/validate.sh` gates the repository: required files, git
+  deny rules, skill front matter and docs sync, non-empty templates, Bash
+  syntax, plugin transpile and behavior, ShellCheck, PowerShell parse checks, and no
+  tracked credentials or runtime files.
 - `./scripts/test-install.sh` verifies `setup.sh` in an isolated environment;
   `./scripts/test-install.ps1` verifies `setup.ps1` the same way on Windows.
 - CI runs validation on every push and pull request, on Linux and Windows.
@@ -58,26 +59,10 @@ that installs and re-runs itself.
 
 ## Architecture and data flow
 
-- `setup.sh` -> bootstrap binaries + repo clone + skills, templates, global
-  `AGENTS.md`, and `plugins/rtk.ts` installed into their opencode paths.
-- `setup.ps1` -> the same bootstrap on Windows (opencode 2.0 via npm or the
-  standalone zip, rtk via winget or the prebuilt binary); `test-install.ps1`
-  and `smoke.ps1` cover it.
-- `opencode-setup-prompt.md` -> executed by opencode -> writes
-  `~/.config/opencode/opencode.jsonc`, configures rtk (Linux:
-  `~/.config/rtk/config.toml`; Windows: `%APPDATA%\rtk\config.toml`), verifies
-  the installed files, runs smoke tests.
-- `templates/global-AGENTS.md` -> `~/.config/opencode/AGENTS.md`.
-- `templates/project-docs/` -> `~/.config/opencode/templates/project-docs/`.
-- `plugins/rtk.ts` -> `~/.config/opencode/plugins/rtk.ts`.
-- `.agents/skills/` -> `~/.claude/skills/` and `templates/global-AGENTS.md`
-  -> `~/.claude/CLAUDE.md`, only when `~/.claude` exists.
-- `.agents/skills/` -> `~/.agents/skills/` (installed by `setup.sh`).
-- `opencode-plugins.txt` -> the `plugins` array in opencode.jsonc.
+- The setup flow and install paths are described in `docs/WORKFLOW.md`.
 - OpenCode 2.0 native features handle multi-agent routing, git worktrees, and
   context compaction without brittle third-party framework layers.
-- The setup prompt adds remote `instructions`
-  (opencode-shell-strategy, non-interactive shell rules) and configures
+- The setup prompt loads no remote `instructions`. It configures
   plannotator (`@plannotator/opencode`) for visual plan review and ponytail
   (`@dietrichgebert/ponytail`) for the minimal-change rules, review, and
   audit skills. omp would need its own install; that is not managed here.
@@ -103,7 +88,7 @@ that installs and re-runs itself.
 ## Non-goals
 
 - Distribution: no npm package, plugin manifest, or marketplace catalog.
-  omochi is a personal setup repo — clone it and run the setup script.
+  omochi is a personal setup repo - clone it and run the setup script.
 - Managing other editors or agents (Codex, Cursor), or Claude Code and omp
   settings beyond the shared skills, global rules, and rtk hook.
 - Hardcoding or pinning model IDs in committed configs.

@@ -1,6 +1,6 @@
 ---
 name: test-writer
-description: Write high-value tests — unit, integration, and smoke — that match the repo's existing test framework and conventions. Use for "add tests", "increase coverage", "test this function", or TDD in a new feature.
+description: Write high-value tests - unit, integration, and smoke - that match the repo's existing test framework and conventions. Use for "add tests", "increase coverage", "test this function", or TDD in a new feature.
 compatibility: opencode
 ---
 
@@ -12,11 +12,11 @@ Tests prove behavior; they are not a coverage badge chase.
 
 Restate the request as a verifiable goal before writing code:
 
-- "Add validation" → tests for invalid inputs fail, then pass.
-- "Fix the bug" → a test reproduces the bug, then passes after the fix.
-- "Refactor X" → the suite is green before and after.
+- "Add validation" -> tests for invalid inputs fail, then pass.
+- "Fix the bug" -> a test reproduces the bug, then passes after the fix.
+- "Refactor X" -> the suite is green before and after.
 
-For multi-step work, state the plan as `step → verify: check` pairs so each
+For multi-step work, state the plan as `step -> verify: check` pairs so each
 step is proven before the next one starts.
 
 ## Workflow

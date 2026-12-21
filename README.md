@@ -35,25 +35,23 @@ opencode run "$(Get-Content $HOME\omochi\opencode-setup-prompt.md -Raw)"
 
 ## Layout
 
-- `opencode-setup-prompt.md` — self-updating setup prompt + verified "known traps" (npm git deps, rtk rewrite); platform-aware (Linux + Windows)
-- `setup.sh` — Linux bootstrap installer (opencode, bun, rtk; installs skills, templates, global AGENTS.md, and the rtk plugin; `--dry-run`/`--repo`)
-- `setup.ps1` — Windows bootstrap installer (`-DryRun`/`-Repo`): npm or standalone opencode 2.0, bun via the official installer, rtk via winget or the prebuilt binary
-- `AGENTS.md` + `SPEC.md`/`ROADMAP.md`/`TASKS.md` — repo maintenance and project docs
-- `.agents/skills/` — 16 specialized skills installed to `~/.agents/skills/` by the setup scripts
-- `plugins/rtk.ts` — opencode plugin that rewrites bash/shell commands through rtk
-- `templates/project-docs/` — SPEC/ROADMAP/TASKS/AGENTS
-- `templates/global-AGENTS.md` — global `~/.config/opencode/AGENTS.md`
-- `opencode-plugins.txt` — maintained npm plugin manifest
-- `.rtk/filters.toml` — project-local rtk filter example
-- `.gitattributes` — LF working tree on every platform (Git Bash needs it)
-- `docs/` — SKILLS, LAYOUT, WORKFLOW reference docs
-- `scripts/` — validate.sh gate, test-install.sh / test-install.ps1 installer tests, smoke.sh / smoke.ps1 rtk checks
-- `.github/workflows/validate.yml` — CI on push and pull request (Linux + Windows)
+- `opencode-setup-prompt.md` - self-updating setup prompt + verified "known traps" (rtk rewrite, winget); platform-aware (Linux + Windows)
+- `setup.sh` - Linux bootstrap installer (opencode, bun, rtk; installs skills, templates, global AGENTS.md, and the rtk plugin; `--dry-run`/`--repo`)
+- `setup.ps1` - Windows bootstrap installer (`-DryRun`/`-Repo`): npm or standalone opencode 2.0, bun via the official installer, rtk via winget or the prebuilt binary
+- `AGENTS.md` + `SPEC.md`/`ROADMAP.md`/`TASKS.md` - repo maintenance and project docs
+- `.agents/skills/` - 8 specialized skills installed to `~/.agents/skills/` by the setup scripts
+- `plugins/rtk.ts` - opencode plugin that rewrites bash/shell commands through rtk
+- `templates/project-docs/` - SPEC/ROADMAP/TASKS/AGENTS
+- `templates/global-AGENTS.md` - global `~/.config/opencode/AGENTS.md`
+- `.gitattributes` - LF working tree on every platform (Git Bash needs it)
+- `docs/` - SKILLS, LAYOUT, WORKFLOW reference docs
+- `scripts/` - validate.sh gate, test-rtk-plugin.sh (run by the gate), test-install.sh / test-install.ps1 installer tests, smoke.sh / smoke.ps1 rtk checks
+- `.github/workflows/validate.yml` - CI on push and pull request (Linux + Windows)
 
 ## Validate
 
 ```bash
-./scripts/validate.sh        # repo gate: files, manifest, skills, plugin transpile, Bash, PowerShell, secrets
+./scripts/validate.sh        # repo gate: files, git deny rules, skills, plugin transpile and behavior, Bash, PowerShell, secrets
 ./scripts/test-install.sh    # installer integration test (isolated HOME)
 ./scripts/test-install.ps1   # Windows installer integration test (PowerShell)
 ./scripts/smoke.sh           # rtk plugin rewrite check (needs a logged-in provider)

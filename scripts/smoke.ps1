@@ -24,12 +24,21 @@ foreach ($tool in 'opencode', 'rtk') {
   }
 }
 
-$before = (rtk gain -f json | ConvertFrom-Json).summary.total_commands
-& opencode run --auto -m $model "Call the shell tool with this command: $commandUnderTest  Then reply with just: DONE" | Out-Null
-$after = (rtk gain -f json | ConvertFrom-Json).summary.total_commands
-
-if ($after -le $before) {
-  Fail "rtk did not process a command (before=$before after=$after)"
+# Count only commands run in a fresh directory: the global count also moves
+# when another agent uses rtk at the same time.
+$workDir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ('omochi-smoke-' + [Guid]::NewGuid().ToString('N')))
+Push-Location $workDir.FullName
+try {
+  git init -q
+  & opencode run --auto -m $model "Call the shell tool with this command: $commandUnderTest  Then reply with just: DONE" | Out-Null
+  $count = (rtk gain -p -f json | ConvertFrom-Json).summary.total_commands
+} finally {
+  Pop-Location
+  Remove-Item -LiteralPath $workDir.FullName -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "ok: rtk plugin rewrote a command (rtk count $before -> $after)"
+if (-not $count) {
+  Fail 'rtk did not process a command'
+}
+
+Write-Host "ok: rtk plugin rewrote a command (rtk count $count)"
