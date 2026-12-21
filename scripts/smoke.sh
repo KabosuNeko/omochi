@@ -14,18 +14,20 @@ for tool in opencode rtk; do
   fi
 done
 
-rtk_commands() {
-  rtk gain -f json | sed -n 's/.*"total_commands": \([0-9]*\).*/\1/p'
-}
+# Count only commands run in a fresh directory: the global count also moves
+# when another agent uses rtk at the same time.
+work_dir="$(mktemp -d)"
+trap 'rm -rf "$work_dir"' EXIT
+cd "$work_dir"
+git init -q
 
-before="$(rtk_commands)"
 opencode run --auto -m "$model" \
   "Call the shell tool with this command: $command_under_test  Then reply with just: DONE" >/dev/null
-after="$(rtk_commands)"
+count="$(rtk gain -p -f json | sed -n 's/.*"total_commands": \([0-9]*\).*/\1/p')"
 
-if [[ -z "$before" || -z "$after" || "$after" -le "$before" ]]; then
-  printf 'error: rtk did not process a command (before=%s after=%s)\n' "$before" "$after" >&2
+if [[ "${count:-0}" -eq 0 ]]; then
+  printf 'error: rtk did not process a command\n' >&2
   exit 1
 fi
 
-printf 'ok: rtk plugin rewrote a command (rtk count %s -> %s)\n' "$before" "$after"
+printf 'ok: rtk plugin rewrote a command (rtk count %s)\n' "$count"

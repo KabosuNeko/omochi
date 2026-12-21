@@ -16,7 +16,7 @@ For hard bugs (multi-file, intermittent, unfamiliar stack), invoke an independen
 
 1. Reproduce: get a minimal failing case (command, test, input). Never guess
    from the symptom alone.
-2. Isolate: bisect — last change, half of the diff, or binary search over
+2. Isolate: bisect - last change, half of the diff, or binary search over
    inputs until the fault line is found.
 3. Instrument: add temporary logging or a debugger breakpoint at the fault
    line; read the actual values.

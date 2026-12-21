@@ -1,4 +1,4 @@
-# Secrets — never commit these, even inside subdirectories
+# Secrets - never commit these, even inside subdirectories
 auth.json
 fish_variables
 .env

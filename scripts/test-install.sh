@@ -27,7 +27,7 @@ EOF
   chmod +x "$fake_bin/$tool"
 done
 
-# Snapshot the working tree — not just HEAD — so setup.sh is exercised against
+# Snapshot the working tree - not just HEAD - so setup.sh is exercised against
 # uncommitted changes too. CI checks out the tree, so this matches CI either way.
 snapshot="$task_test_root/repo"
 mkdir -p "$snapshot"
@@ -43,7 +43,8 @@ mkdir -p "$fresh_home"
 HOME="$fresh_home" PATH="$fake_bin:$PATH" AI_SETUP_REPO_URL="$repourl" \
   bash "$repo_root/setup.sh" >/dev/null
 [[ -d "$fresh_home/omochi/.git" ]] || fail "installer did not clone the repository"
-[[ ! -s "$calls_log" ]] || fail "installer invoked tools that were already installed: $(cat "$calls_log")"
+unexpected_calls="$(grep -vx -- '--version' "$calls_log" || true)"
+[[ -z "$unexpected_calls" ]] || fail "installer invoked tools that were already installed: $unexpected_calls"
 printf 'ok: already-installed path skips installs and clones\n'
 
 repo_skill_count="$(find "$repo_root/.agents/skills" -name SKILL.md | wc -l | tr -d ' ')"
@@ -86,10 +87,13 @@ agents_backups=("$fresh_home/.config/opencode/AGENTS.md.bak-"*)
 shopt -u nullglob
 [[ ${#agents_backups[@]} -eq 0 ]] ||
   fail "re-running the installer backed up an unchanged AGENTS.md"
+[[ -z "$(find "$fresh_home/.agents" -name '*.bak-*')" ]] ||
+  fail "re-running the installer backed up unchanged skills"
 printf 'ok: re-running the installer keeps the skill set\n'
 
 dirty_home="$task_test_root/dirty home"
-mkdir -p "$dirty_home/omochi" "$dirty_home/.config/opencode"
+mkdir -p "$dirty_home/omochi" "$dirty_home/.config/opencode" "$dirty_home/.agents/skills/bug-hunt"
+printf 'my skill' >"$dirty_home/.agents/skills/bug-hunt/SKILL.md"
 printf 'user data' >"$dirty_home/omochi/marker.txt"
 printf 'local edit' >"$dirty_home/.config/opencode/AGENTS.md"
 HOME="$dirty_home" PATH="$fake_bin:$PATH" AI_SETUP_REPO_URL="$repourl" \
@@ -115,14 +119,73 @@ cmp -s "$repo_root/templates/global-AGENTS.md" "$dirty_home/.config/opencode/AGE
   fail "AGENTS.md was not replaced with the template"
 printf 'ok: a locally edited AGENTS.md is backed up then replaced\n'
 
+shopt -s nullglob
+skill_backups=("$dirty_home/.agents/skills.bak-"*/bug-hunt/SKILL.md)
+shopt -u nullglob
+[[ ${#skill_backups[@]} -eq 1 ]] || fail "expected one backup of a locally edited skill"
+[[ "$(cat "${skill_backups[0]}")" == "my skill" ]] || fail "skill backup did not preserve the local edit"
+[[ "$(find "$dirty_home/.agents" -path '*.bak-*' -type f | wc -l | tr -d ' ')" -eq 1 ]] ||
+  fail "installer backed up skills that were not edited"
+cmp -s "$repo_root/.agents/skills/bug-hunt/SKILL.md" "$dirty_home/.agents/skills/bug-hunt/SKILL.md" ||
+  fail "locally edited skill was not replaced"
+printf 'ok: a locally edited skill is backed up outside the skill tree then replaced\n'
+
+link_home="$task_test_root/link home"
+mkdir -p "$link_home/.agents"
+git clone -q "$repourl" "$link_home/omochi"
+ln -s "$link_home/omochi/.agents/skills" "$link_home/.agents/skills"
+HOME="$link_home" PATH="$fake_bin:$PATH" AI_SETUP_REPO_URL="$repourl" \
+  bash "$repo_root/setup.sh" >/dev/null || fail "installer failed on skills symlinked to ~/omochi"
+[[ -f "$link_home/.config/opencode/plugins/rtk.ts" && -z "$(git -C "$link_home/omochi" status --porcelain)" ]] ||
+  fail "installer did not finish cleanly on skills symlinked to ~/omochi"
+printf 'ok: skills symlinked to ~/omochi are left alone\n'
+
+# A minimal PATH without any system Node.js, so the shim branch runs.
+node_home="$task_test_root/node home"
+node_bin="$task_test_root/node bin"
+mkdir -p "$node_home/.local/bin" "$node_home/.bun/bin" "$node_bin"
+for tool in bash sh cat cp mkdir mv rm ln date find grep cmp dirname git chmod env readlink; do
+  ln -s "$(command -v "$tool")" "$node_bin/$tool"
+done
+cp "$fake_bin/bun" "$node_home/.bun/bin/bun"
+printf 'my node' >"$node_home/.local/bin/node"
+printf '#!/bin/sh\necho 1.18.3\n' >"$node_bin/opencode"
+chmod +x "$node_bin/opencode"
+run_node_setup() {
+  HOME="$node_home" PATH="$node_bin:$fake_bin" AI_SETUP_REPO_URL="$1" \
+    "$BASH" "$repo_root/setup.sh" 2>&1
+}
+output="$(run_node_setup "$repourl")"
+[[ "$(cat "$node_home/.local/bin/node")" == "my node" ]] || fail "installer replaced the user's own ~/.local/bin/node"
+[[ ! -e "$node_home/.local/bin/npx" ]] || fail "installer shimmed npx next to a real node"
+grep -q 'warning: 1.18.3 found' <<<"$output" || fail "installer did not warn about OpenCode 1.x"
+! grep -q 'warning: ignoring repo' <<<"$output" || fail "installer warned about a repo it used"
+printf "ok: the user's own node is kept and OpenCode 1.x is reported\n"
+
+rm "$node_home/.local/bin/node"
+output="$(run_node_setup "file:///other")"
+[[ "$(readlink "$node_home/.local/bin/node")" == "$node_home/.bun/bin/bun" ]] || fail "installer did not shim a missing node"
+[[ -x "$node_home/.local/bin/npx" ]] || fail "installer did not shim npx"
+grep -q 'warning: ignoring repo file:///other' <<<"$output" || fail "installer ignored --repo silently"
+run_node_setup "$repourl" >/dev/null || fail "re-running the installer over its own shims failed"
+printf 'ok: a missing node is shimmed and an ignored repo is reported\n'
+
+printf '#!/bin/sh\n' >"$node_bin/node"
+chmod +x "$node_bin/node"
+run_node_setup "$repourl" >/dev/null
+[[ ! -L "$node_home/.local/bin/node" && ! -e "$node_home/.local/bin/npx" ]] ||
+  fail "installer left its shims in front of a real node"
+printf 'ok: the shims are removed once a real node is installed\n'
+
 dry_home="$task_test_root/dry home"
 mkdir -p "$dry_home"
+: >"$calls_log"
 HOME="$dry_home" PATH="$fake_bin:$PATH" AI_SETUP_REPO_URL="$repourl" \
   bash "$repo_root/setup.sh" --dry-run >/dev/null
-[[ ! -e "$dry_home/omochi" && ! -L "$dry_home/omochi" ]] ||
-  fail "dry run created ~/omochi"
-[[ ! -e "$dry_home/.agents" ]] || fail "dry run created ~/.agents"
-[[ ! -e "$dry_home/.config/opencode" ]] || fail "dry run wrote to ~/.config/opencode"
+[[ -z "$(find "$dry_home" -mindepth 1)" ]] || fail "dry run wrote to HOME"
+[[ ! -s "$calls_log" ]] || fail "dry run executed an installed tool: $(cat "$calls_log")"
+preview="$(HOME="$fresh_home" PATH="$fake_bin:$PATH" bash "$repo_root/setup.sh" --dry-run | grep '^+' || true)"
+[[ -z "$preview" ]] || fail "dry run on an up-to-date machine previewed changes: $preview"
 printf 'ok: dry run changes nothing\n'
 
 missing_home="$task_test_root/missing tools home"

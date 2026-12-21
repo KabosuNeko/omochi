@@ -19,8 +19,6 @@ required_files=(
   "setup.sh"
   "setup.ps1"
   ".gitignore"
-  "opencode-plugins.txt"
-  ".rtk/filters.toml"
   "plugins/rtk.ts"
   "scripts/smoke.sh"
   "scripts/smoke.ps1"
@@ -39,28 +37,30 @@ for relative in "${required_files[@]}"; do
   [[ -f "$repo_root/$relative" ]] || fail "missing $relative"
 done
 
-# ---- opencode-plugins.txt manifest ------------------------------------------
+# ---- git deny rules in the setup prompt -------------------------------------
 
-plugin_manifest="$repo_root/opencode-plugins.txt"
-[[ -s "$plugin_manifest" ]] || fail "opencode-plugins.txt contains no plugins"
+deny_rules="$(sed -n 's/^ *"\(.*\)": "deny",\{0,1\}$/\1/p' "$repo_root/opencode-setup-prompt.md")"
 
-plugin_re='^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*(@[a-z0-9._-]+)?$'
-while IFS= read -r plugin || [[ -n "$plugin" ]]; do
-  [[ -n "$plugin" ]] || continue
-  [[ "$plugin" == '#'* ]] && continue
-  [[ "$plugin" =~ $plugin_re ]] || fail "opencode-plugins.txt contains an invalid plugin selector: $plugin"
-done <"$plugin_manifest"
+is_denied() {
+  local rule
+  while IFS= read -r rule; do
+    # shellcheck disable=SC2053
+    [[ -n "$rule" && "$1" == $rule ]] && return 0
+  done <<<"$deny_rules"
+  return 1
+}
 
-duplicate_plugins="$(sort "$plugin_manifest" | uniq -d)"
-[[ -z "$duplicate_plugins" ]] || fail "opencode-plugins.txt contains duplicate plugins"
-
-while IFS= read -r plugin || [[ -n "$plugin" ]]; do
-  [[ -n "$plugin" ]] || continue
-  [[ "$plugin" == '#'* ]] && continue
-  grep -Fq "\"$plugin@latest\"" "$repo_root/opencode-setup-prompt.md" \
-    || grep -Fq "\"$plugin\"" "$repo_root/opencode-setup-prompt.md" \
-    || fail "opencode-plugins.txt entry missing from opencode-setup-prompt.md: $plugin"
-done <"$plugin_manifest"
+for prefix in "" "rtk " "rtk proxy "; do
+  for cmd in "git push --force" "git push origin main -f" "git push origin +main" \
+    "git -C /x push --force" "git -C /x push origin +main" "git reset --hard" \
+    "git reset HEAD~1 --hard" "git -C /x reset --hard" "git clean -fd" \
+    "git -C /x clean -fd" "gh repo delete x"; do
+    is_denied "$prefix$cmd" || fail "opencode-setup-prompt.md does not deny: $prefix$cmd"
+  done
+  for cmd in "git status" "git push origin my-fix" "git -C /x push origin my-fix" "git reset HEAD~1"; do
+    ! is_denied "$prefix$cmd" || fail "opencode-setup-prompt.md denies a safe command: $prefix$cmd"
+  done
+done
 
 # ---- skills -----------------------------------------------------------------
 
@@ -115,12 +115,13 @@ done
 
 # ---- bash scripts -----------------------------------------------------------
 
-if ! bash -n "$repo_root/setup.sh" "$repo_root/scripts/validate.sh" "$repo_root/scripts/test-install.sh"; then
-  fail "Bash syntax validation failed"
-fi
+shell_scripts=("$repo_root/setup.sh" "$repo_root"/scripts/*.sh "$repo_root/.agents/skills/quickshell/scripts/quickshell-qmllint")
+for script in "${shell_scripts[@]}"; do
+  bash -n "$script" || fail "Bash syntax validation failed: ${script#"$repo_root"/}"
+done
 
 if command -v shellcheck >/dev/null 2>&1 && shellcheck --version >/dev/null 2>&1; then
-  shellcheck "$repo_root/setup.sh" "$repo_root/scripts/validate.sh" "$repo_root/scripts/test-install.sh" ||
+  shellcheck "${shell_scripts[@]}" ||
     fail "ShellCheck failed"
 fi
 
@@ -176,23 +177,50 @@ if command -v bun >/dev/null 2>&1; then
     fail "plugins/rtk.ts failed to transpile"
   fi
   rm -f "$plugin_check"
+
+  # The fake rtk is a shell script, which Windows cannot spawn directly.
+  if ! command -v cygpath >/dev/null 2>&1; then
+    "$repo_root/scripts/test-rtk-plugin.sh" || fail "plugins/rtk.ts behavior test failed"
+  fi
+
+  # shellcheck disable=SC2016
+  bun -e '
+    let bad = 0
+    for (const file of process.argv.slice(1)) {
+      try {
+        const meta = Bun.YAML.parse((await Bun.file(file).text()).split(/^---$/m)[1])
+        if (typeof meta.name !== "string" || typeof meta.description !== "string") throw new Error("name and description must be strings")
+      } catch (error) {
+        console.error(`${file}: ${error}`)
+        bad = 1
+      }
+    }
+    process.exit(bad)
+  ' "$repo_root"/.agents/skills/*/SKILL.md || fail "skill front matter is not valid YAML"
 fi
 
 # ---- secrets / runtime files ------------------------------------------------
 
-for forbidden in auth.json fish_variables .env snapshot opencode.db; do
-  [[ ! -e "$repo_root/$forbidden" ]] || fail "runtime or credential file must not be tracked: $forbidden"
+# Fragment the prefix so validate.sh does not match its own source.
+secret_prefix='sk-'
+key_pattern="(^|[^A-Za-z0-9])${secret_prefix}((ant|proj|or|svcacct)-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{40,})"
+file_pattern='(^|/)(auth\.json|fish_variables|\.env(\.[^/]*)?|[^/]*\.(key|pem)|opencode\.db|snapshot/.*)$'
+
+filler="$(printf 'a%.0s' {1..40})"
+for sample in "ant-$filler" "proj-$filler" "or-v1-$filler" "$filler"; do
+  grep -qE "$key_pattern" <<<"$secret_prefix$sample" || fail "key pattern misses $secret_prefix${sample%"$filler"}..."
+done
+! grep -qE "$key_pattern" <<<"ta${secret_prefix}or-subtask-naming-guidelines" || fail "key pattern matches inside a word"
+for sample in auth.json .env a/.env.local a/b.pem snapshot/x; do
+  grep -qE "$file_pattern" <<<"$sample" || fail "credential file pattern misses $sample"
 done
 
 if command -v git >/dev/null 2>&1 &&
   git -C "$repo_root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   tracked="$(git -C "$repo_root" ls-files)"
-  if grep -qE '(^|/)(auth\.json|fish_variables|\.env(\.|$)|.*\.(key|pem)|opencode\.db)$' <<<"$tracked"; then
+  if grep -qE "$file_pattern" <<<"$tracked"; then
     fail "tracked credential or runtime files detected"
   fi
-  # Fragment the pattern so validate.sh does not match its own source.
-  secret_prefix='sk-'
-  key_pattern="${secret_prefix}ant-|${secret_prefix}[A-Za-z0-9]{40,}"
   if git -C "$repo_root" grep -nIE "$key_pattern" >/dev/null 2>&1; then
     fail "tracked API key pattern detected"
   fi

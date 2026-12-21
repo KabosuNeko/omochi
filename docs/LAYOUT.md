@@ -44,35 +44,19 @@ less portable. This repository manages only:
 - reusable skills (`.agents/skills/`)
 - portable templates (`templates/`)
 - reference docs (`docs/`)
-- an opt-in plugin manifest (`opencode-plugins.txt`)
 
 The setup prompt writes live config (model IDs, plugin array, routing) so
 what is committed stays role-based and machine-neutral.
 
 ## Setup flow
 
-1. `setup.sh` (Linux) / `setup.ps1` (Windows) bootstraps: installs opencode,
-   bun, and rtk; clones this repo into `~/omochi`; installs `.agents/skills/`,
-   `templates/`, and `plugins/rtk.ts` into their opencode paths
-   (`~/.agents/skills/`, `~/.config/opencode/templates/`,
-   `~/.config/opencode/AGENTS.md`, `~/.config/opencode/plugins/`). Use
-   `--dry-run`/`-DryRun` to preview, `--repo`/`-Repo <url>` to override the
-   source. Existing `~/omochi` dirs and replaced config files are backed up
-   (`~/omochi.bak-*`, `<file>.bak-*`).
-2. Manual, cannot be automated: `opencode auth login` (and, optionally, the
-   `OPENCODE_API_KEY` env var).
-3. `opencode run "$(cat ~/omochi/opencode-setup-prompt.md)"` (Windows:
-   `opencode run "$(Get-Content $HOME\omochi\opencode-setup-prompt.md -Raw)"`)
-   discovers live models, writes configs, configures rtk, verifies the
-   installed files, and runs smoke tests. Re-running this prompt is the
-   auto-update path.
+See "Setup lifecycle" in `docs/WORKFLOW.md`.
 
 ## Plugins and MCP servers
 
 opencode loads plugins from the `plugin` array in `opencode.json` (npm
 packages, installed by Bun on startup) and from local plugin directories.
-`opencode-plugins.txt` lists the maintained npm selection; validate it with
-`./scripts/validate.sh`.
+The setup prompt (step 3) lists the maintained npm selection.
 
 The setup prompt configures one MCP server, context7-remote, for live library
 docs. Web retrieval uses OpenCode's native webfetch/websearch tools. Heavy or

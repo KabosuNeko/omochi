@@ -4,13 +4,13 @@
 
 1. Bootstrap with `setup.sh` (Linux) or `setup.ps1` (Windows): installs
    opencode, bun, and rtk; clones this repository into `~/omochi`; installs
-   the managed files — `.agents/skills/` to `~/.agents/skills/`,
+   the managed files - `.agents/skills/` to `~/.agents/skills/`,
    `templates/project-docs/` and `templates/global-AGENTS.md` and
    `plugins/rtk.ts` into `~/.config/opencode/`. Preview with
-   `--dry-run`/`-DryRun`; `~/omochi` and any replaced config file are backed
-   up first (`~/omochi.bak-*`, `<file>.bak-*`).
+   `--dry-run`/`-DryRun`; `~/omochi` and any replaced config file or skill are
+   backed up first (`~/omochi.bak-*`, `<path>.bak-*`).
 2. Manual and interactive, therefore not automatable:
-   - `opencode auth login` — pick "OpenCode", which covers the Go
+   - `opencode auth login` - pick "OpenCode", which covers the Go
      models and the free models (OpenCode 2.4+).
    - optionally export the `OPENCODE_API_KEY` env var persistently
      (`set -Ux` in fish; `setx` on Windows, then a new terminal), for when the
@@ -31,22 +31,23 @@
   logging substitutions in the required output.
 - Plugin entries use `@latest`; refreshes never need a plugin bump.
 - Every step is idempotent, so re-running the prompt is the auto-update
-  mechanism: models migrate, setup verifies the diff, smoke tests confirm the
-  result.
+  mechanism: step 0 pulls omochi and re-runs the setup script, models migrate,
+  setup verifies the diff, smoke tests confirm the result.
 - Known traps are documented in the prompt itself so re-runs avoid repeating
   installation mistakes.
 
 ## Maintaining this repository
 
-- `SPEC.md` defines requirements and acceptance criteria; `ROADMAP.md` orders
-  phases and exit criteria; `TASKS.md` records validated work.
+- `SPEC.md` defines requirements and acceptance criteria; `ROADMAP.md`
+  summarizes the phases; `TASKS.md` lists open work only.
 - `.agents/skills/` holds reusable skills; follow the authoring rules in
-  `docs/SKILLS.md`. Changes reach `~/.agents/skills/` by re-running the setup
-  script (`git -C ~/omochi pull && bash ~/omochi/setup.sh`; Windows:
-  `pwsh ~/omochi/setup.ps1`), not by re-running the setup prompt.
+  `docs/SKILLS.md`. Changes reach `~/.agents/skills/` through step 0 of the
+  setup prompt, or directly with `git -C ~/omochi pull && bash
+  ~/omochi/setup.sh` (Windows: `git -C $HOME\omochi pull; powershell
+  -ExecutionPolicy Bypass -File $HOME\omochi\setup.ps1`).
 - `plugins/rtk.ts` is installed into `~/.config/opencode/plugins/`; after
   changing it run `./scripts/smoke.sh` (Windows: `./scripts/smoke.ps1`), which
-  fails unless `rtk gain` reports a newly processed command. It needs a
+  fails unless `rtk gain -p` counts the command in its temporary directory. It needs a
   logged-in provider, so it stays out of CI.
 - `templates/` holds portable templates (project docs, global AGENTS);
   update them when the setup prompt's provisioning changes.
@@ -68,11 +69,9 @@
   `~/.cache/opencode/packages/<plugin>@<version>/node_modules/` (older trees
   also under `~/.cache/opencode/npm/<plugin>@<version>/`).
 - rtk stops rewriting commands: `./scripts/smoke.sh` (Windows:
-  `./scripts/smoke.ps1`) prints the before/after `rtk gain` command counts.
+  `./scripts/smoke.ps1`) prints the `rtk gain -p` command count.
   The plugin is installed from `plugins/rtk.ts` by the setup scripts; re-run
-  them, then confirm the server log (`opencode.log` in the `log` dir from
-  `opencode debug paths`) shows `loading plugin` for `plugins/rtk.ts`
-  (`opencode plugin list` prints nothing in 2.2.x even when it is loaded).
+  them, then confirm that `opencode plugin list` shows `rtk`.
 - Model discovery needs raw output: `opencode models` must not be wrapped by
   rtk (excluded in the rtk config:
   `~/.config/rtk/config.toml`, Windows: `%APPDATA%\rtk\config.toml`); when a

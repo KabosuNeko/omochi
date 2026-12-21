@@ -10,12 +10,11 @@ type RtkPluginContext = {
 export default {
   id: "rtk",
   async setup(ctx: RtkPluginContext) {
-    // Probe with `rtk --version`: execSync runs through cmd.exe on Windows,
-    // which has no `which`, so the old check disabled the plugin there.
-    // spawnSync resolves rtk(.exe) from PATH on every platform.
+    // spawnSync resolves rtk(.exe) from PATH on every platform; Windows has
+    // no `which`.
     const probe = spawnSync("rtk", ["--version"], { stdio: "ignore" })
     if (probe.error || probe.status !== 0) {
-      console.warn("[rtk] rtk binary not found in PATH — plugin disabled")
+      console.warn("[rtk] rtk binary not found in PATH - plugin disabled")
       return
     }
 
@@ -31,8 +30,11 @@ export default {
       // spawnSync with an argv array: no shell, so the command text cannot be
       // expanded or interpolated. `rtk rewrite` exits 3 after a successful
       // rewrite and exits 1 with empty stdout when no filter matches, so
-      // stdout — not the exit status — is the success signal.
-      const rewritten = spawnSync("rtk", ["rewrite", input.command], { encoding: "utf-8" }).stdout?.trim() ?? ""
+      // stdout, not the exit status, is the success signal. On a timeout
+      // `error` is set and the original command runs unchanged.
+      const result = spawnSync("rtk", ["rewrite", input.command], { encoding: "utf-8", timeout: 2000 })
+      if (result.error) return
+      const rewritten = result.stdout.trim()
       if (rewritten && rewritten !== input.command) {
         input.command = rewritten
       }

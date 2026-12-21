@@ -221,4 +221,4 @@ done <<EOF
 $files
 EOF
 
-exec "$qmllint" "$@"
+"$qmllint" "$@"
