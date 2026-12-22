@@ -50,7 +50,7 @@ is_denied() {
   return 1
 }
 
-for prefix in "" "rtk " "rtk proxy "; do
+for prefix in "" "rtk " "rtk proxy " "env " "GIT_PAGER=cat " "bash -lc '"; do
   for cmd in "git push --force" "git push origin main -f" "git push origin +main" \
     "git -C /x push --force" "git -C /x push origin +main" "git reset --hard" \
     "git reset HEAD~1 --hard" "git -C /x reset --hard" "git clean -fd" \

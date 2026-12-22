@@ -77,6 +77,8 @@ malformed, or when a skill hardcodes a model ID.
 
 - `i-have-adhd` (ayghri/i-have-adhd, MIT) is vendored; keep its `LICENSE` file
   next to it.
+- `quickshell` is adapted from ChrisTitusTech/titstack (MIT); keep its `LICENSE`
+  file next to it.
 - DietrichGebert/ponytail (MIT) is installed as the OpenCode plugin
   `@dietrichgebert/ponytail@latest`, not vendored: it injects the ruleset every
   turn and ships its own skills and `/ponytail-*` commands. A same-named copy

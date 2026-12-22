@@ -92,37 +92,26 @@
      (Avoid redundant local MCPs like filesystem, git-mcp, memory, fetch, or sequential-thinking - OpenCode 2.0 native tools and model thinking are strictly superior and consume fewer tokens)
    - permission (destructive commands stay denied even under `--auto`):
      {"bash": {
-       "git push *--force*": "deny",
-       "git push -f*": "deny",
-       "git push * -f*": "deny",
-       "git push * +*": "deny",
-       "git -C * push *--force*": "deny",
-       "git -C * push -f*": "deny",
-       "git -C * push * -f*": "deny",
-       "git -C * push * +*": "deny",
-       "git reset *--hard*": "deny",
-       "git -C * reset *--hard*": "deny",
-       "git clean*": "deny",
-       "git -C * clean -*": "deny",
-       "gh repo delete*": "deny",
-       "rtk *git push *--force*": "deny",
-       "rtk *git push -f*": "deny",
-       "rtk *git push * -f*": "deny",
-       "rtk *git push * +*": "deny",
-       "rtk *git -C * push *--force*": "deny",
-       "rtk *git -C * push -f*": "deny",
-       "rtk *git -C * push * -f*": "deny",
-       "rtk *git -C * push * +*": "deny",
-       "rtk *git reset *--hard*": "deny",
-       "rtk *git -C * reset *--hard*": "deny",
-       "rtk *git clean*": "deny",
-       "rtk *git -C * clean -*": "deny",
-       "rtk *gh repo delete*": "deny"
+       "*git push *--force*": "deny",
+       "*git push -f*": "deny",
+       "*git push * -f*": "deny",
+       "*git push * +*": "deny",
+       "*git -C * push *--force*": "deny",
+       "*git -C * push -f*": "deny",
+       "*git -C * push * -f*": "deny",
+       "*git -C * push * +*": "deny",
+       "*git reset *--hard*": "deny",
+       "*git -C * reset *--hard*": "deny",
+       "*git clean*": "deny",
+       "*git -C * clean -*": "deny",
+       "*gh repo delete*": "deny"
      }}
-     (TRAP: the rtk plugin rewrites the command before the permission check,
-     so every rule needs its `rtk *` twin, which also covers `rtk proxy`;
-     without it a force-push went through, verified 2026-12-16 on OpenCode 2.5. Merge with existing
-     permission rules; the last match wins)
+     (TRAP: keep the leading `*`. The rtk plugin rewrites the command before
+     the permission check (`rtk git ...`), and OpenCode splits `a && b` but
+     does not look inside `bash -lc '...'`, `env ...` or `VAR=x ...`; without
+     the `*` all of these went through, verified 2026-12-22 on OpenCode 2.6.
+     Merge with existing permission rules, replacing the older omochi patterns
+     that start with `git`, `gh` or `rtk *`; the last match wins)
    - NEVER hardcode API keys: use {env:VAR} or auth.json only
 4. Assign models by role (pick from the live list; names in brackets are
     current-model references only). PRICING POLICY: prefer cheap opencode-go
@@ -214,8 +203,10 @@
       Claude Code (`~/.claude` exists): `rtk init -g --hook-only --auto-patch`
       patches ~/.claude/settings.json; `rtk init -g --show` then reports the
       hook. Also merge the step 3 `permission` patterns into
-      `permissions.deny` there as `Bash(<pattern>)`, `rtk *` twins included
-      (Claude Code checks the rewritten command too; verified 2026-12-16).
+      `permissions.deny` there as `Bash(<pattern>)`,
+      replacing the older ones there too (Claude Code checks the rewritten
+      command and misses `bash -lc '...'` without the leading `*`; verified
+      2026-12-22).
       If `claude plugin list` shows no ponytail, install it, because the global
       rules rely on it: `claude plugin marketplace add DietrichGebert/ponytail`
       then `claude plugin install ponytail@ponytail`.

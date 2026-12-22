@@ -28,8 +28,8 @@ packaging a shell config, or adapting a shell across compositors.
    package metadata, lock files, source checkout, or `qs --version`. Use the
    matching official versioned docs. If the project has no version signal, use
    the latest stable release and state the version selected.
-6. For source builds, use CMake/Ninja and disable optional features whose
-   dependencies are absent.
+6. For source builds, use CMake/Ninja and install missing dependencies;
+   disable an optional feature only when the config does not need it.
 
 ## Resources
 
@@ -102,7 +102,7 @@ When adapting a shell across compositors:
   stock `qmllint`; create lint-only module maps instead.
 - Treat plain `qmllint` failures about `Quickshell` or `qs.*` imports as setup
   failures until explicit import roots have been supplied.
-- Validate UI/runtime behavior in an actual compositor/Wayland session when
+- Validate UI/runtime behavior in an actual Wayland or X11 session when
   windows, panels, focus, IPC, or services are involved.
 - When adapting compositor-specific imports (Hyprland -> niri/Sway), always
   remove the `import Quickshell.Hyprland` line and replace every usage site
