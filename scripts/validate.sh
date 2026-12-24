@@ -12,17 +12,11 @@ fail() {
 required_files=(
   "AGENTS.md"
   "README.md"
-  "SPEC.md"
-  "ROADMAP.md"
-  "TASKS.md"
   "opencode-setup-prompt.md"
   "setup.sh"
   "setup.ps1"
   ".gitignore"
   "scripts/test-install.ps1"
-  "docs/LAYOUT.md"
-  "docs/SKILLS.md"
-  "docs/WORKFLOW.md"
   "templates/global-AGENTS.md"
   "templates/opencode.jsonc"
   "templates/project-docs/AGENTS.md"
@@ -107,13 +101,13 @@ done
 
 # shellcheck disable=SC2016
 documented_skills="$(
-  sed -n '/^## Repository skills$/,/^## /p' "$repo_root/docs/SKILLS.md" |
-    sed -n 's/^- `\([^`]*\)`$/\1/p' |
+  sed -n '/^### Skills$/,$p' "$repo_root/README.md" |
+    sed -n 's/^- `\([^`]*\)`:.*/\1/p' |
     sort
 )"
 actual_skills="$(printf '%s' "$actual_skills" | sort)"
 [[ "$documented_skills" == "$actual_skills" ]] ||
-  fail "docs/SKILLS.md does not match .agents/skills"
+  fail "the skill list in README.md does not match .agents/skills"
 
 # ---- templates --------------------------------------------------------------
 
