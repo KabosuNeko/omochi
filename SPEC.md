@@ -19,12 +19,10 @@ that installs and re-runs itself.
   `~/omochi`, and installs the repo's skills, templates, global `AGENTS.md`,
   and rtk plugin - idempotent, with `--dry-run`, `--repo <url>`, and backup of
   any `~/omochi`, skill, or managed file it replaces.
-- Claude Code shares the skills, global rules, and rtk rewrite; omp shares
-  the skills and rtk rewrite:
-  when `~/.claude` exists the setup scripts mirror the skills into
-  `~/.claude/skills/` and the global rules into `~/.claude/CLAUDE.md`; omp
-  discovers `~/.agents/skills/` itself but reads only its own AGENTS.md. The
-  setup prompt installs the rtk hook for each agent that is present.
+- Claude Code shares the skills, global rules, and rtk rewrite: when
+  `~/.claude` exists the setup scripts mirror the skills into
+  `~/.claude/skills/` and the global rules into `~/.claude/CLAUDE.md`, and the
+  setup prompt installs the rtk hook.
 - `setup.ps1` mirrors the bootstrap on Windows (PowerShell 5.1+): opencode 2.0
   via npm (`@opencode/cli`) or the standalone zip, bun via the official
   installer, rtk via winget or the prebuilt binary - same `-DryRun`/`-Repo`
@@ -65,7 +63,7 @@ that installs and re-runs itself.
 - The setup prompt loads no remote `instructions`. It configures
   plannotator (`@plannotator/opencode`) for visual plan review and ponytail
   (`@dietrichgebert/ponytail`) for the minimal-change rules, review, and
-  audit skills. omp would need its own install; that is not managed here.
+  audit skills.
 
 ## Security and privacy
 
@@ -89,8 +87,8 @@ that installs and re-runs itself.
 
 - Distribution: no npm package, plugin manifest, or marketplace catalog.
   omochi is a personal setup repo - clone it and run the setup script.
-- Managing other editors or agents (Codex, Cursor), or Claude Code and omp
-  settings beyond the shared skills, global rules, and rtk hook.
+- Managing other editors or agents (Codex, Cursor), or Claude Code settings
+  beyond the shared skills, global rules, and rtk hook.
 - Hardcoding or pinning model IDs in committed configs.
 - Bloating the setup with heavy third-party agent framework layers.
 

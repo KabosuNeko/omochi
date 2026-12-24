@@ -199,8 +199,8 @@
       (TRAP: never let rtk compress `opencode models` - model discovery
       needs raw output; excluded commands make `rtk rewrite` return "", and
       the plugin treats empty output as pass-through)
-    - Other agents (skip each one that is not installed):
-      Claude Code (`~/.claude` exists): `rtk init -g --hook-only --auto-patch`
+    - Claude Code (skip when `~/.claude` does not exist):
+      `rtk init -g --hook-only --auto-patch`
       patches ~/.claude/settings.json; `rtk init -g --show` then reports the
       hook. Also merge the step 3 `permission` patterns into
       `permissions.deny` there as `Bash(<pattern>)`,
@@ -210,10 +210,6 @@
       If `claude plugin list` shows no ponytail, install it, because the global
       rules rely on it: `claude plugin marketplace add DietrichGebert/ponytail`
       then `claude plugin install ponytail@ponytail`.
-      omp (`~/.omp/agent` exists): `PI_CODING_AGENT_DIR=~/.omp/agent
-      rtk init -g --agent pi` writes ~/.omp/agent/extensions/rtk.ts (omp
-      cannot use the opencode plugin; it logs "does not export a valid
-      factory function" for it, which is harmless).
     - Degrades safely: plugin disables itself if rtk is missing from PATH;
       rewrite errors pass the command through unchanged. On command failure
       rtk saves the full output under ~/.local/share/rtk/tee/ and prints a
