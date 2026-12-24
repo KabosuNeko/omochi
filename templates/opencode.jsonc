@@ -1,0 +1,38 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "<main>",
+  "small_model": "<worker>",
+  "agent": {
+    "plan": {
+      "model": "<planner>",
+      "mode": "primary"
+    }
+  },
+  // Pinned here only. To upgrade: change it in omochi/templates/opencode.jsonc and re-run the setup prompt.
+  "plugin": ["@dietrichgebert/ponytail@5.4.0"],
+  // Keep the leading `*`: without it `bash -lc '...'`, `env ...` and `VAR=x ...` slip through.
+  "permission": {
+    "bash": {
+      "*git push *--force*": "deny",
+      "*git push -f*": "deny",
+      "*git push * -f*": "deny",
+      "*git push * +*": "deny",
+      "*git -C * push *--force*": "deny",
+      "*git -C * push -f*": "deny",
+      "*git -C * push * -f*": "deny",
+      "*git -C * push * +*": "deny",
+      "*git reset *--hard*": "deny",
+      "*git -C * reset *--hard*": "deny",
+      "*git clean*": "deny",
+      "*git -C * clean -*": "deny",
+      "*gh repo delete*": "deny"
+    }
+  },
+  "mcp": {
+    "context7-remote": {
+      "type": "remote",
+      "url": "https://mcp.context7.com/mcp",
+      "enabled": true
+    }
+  }
+}

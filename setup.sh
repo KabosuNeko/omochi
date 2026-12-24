@@ -219,9 +219,8 @@ Bootstrap done. Manual steps (interactive / secret, cannot be automated):
   1. fish_add_path ~/.local/bin     # fish; bun lives there if not already in PATH
   2. opencode auth login            # pick "OpenCode" (covers Go + free models)
   3. (optional) set -Ux OPENCODE_API_KEY "sk-..."   # env-based auth only; step 2 already stores the key
-  4. opencode run "$(cat ~/omochi/opencode-setup-prompt.md)"
-                                    # AI-driven setup: discovers models, writes configs,
-                                    # runs smoke tests
+  4. cd ~ && opencode run "Read ~/omochi/opencode-setup-prompt.md and follow it."
+                                    # chooses models, merges the config, checks the result
 
 Installed from this repo: ~/.agents/skills, ~/.config/opencode/AGENTS.md,
 ~/.config/opencode/templates/project-docs, and,

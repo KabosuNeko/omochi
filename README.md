@@ -1,61 +1,81 @@
 # omochi
 
-an opencode setup that just works.
+One setup for OpenCode 2.x and Claude Code on Linux and Windows: the same skills,
+the same global rules, and the same rules that block destructive git commands.
 
-## Setup
+A script installs the files. A prompt then lets OpenCode choose the models that
+are live today and merge the config, because model IDs change too often to commit.
+
+## Install
+
+Linux:
 
 ```bash
-# Linux bootstrap: installs opencode + bun, clones this repo
-# (preview with --dry-run; existing ~/omochi is backed up first)
 curl -fsSL https://raw.githubusercontent.com/KabosuNeko/omochi/main/setup.sh | bash
-
-# then (manual, cannot be automated):
-opencode auth login                        # pick "OpenCode" (covers Go + free models; stores the key)
-set -Ux OPENCODE_API_KEY "sk-..."          # optional: only for env-based auth
-
-# AI-driven setup: discovers models, writes configs,
-# provisions templates, runs smoke tests. Safe to re-run = auto-update.
-opencode run "$(cat ~/omochi/opencode-setup-prompt.md)"
+opencode auth login    # pick "OpenCode": covers Go and the free models
+cd ~ && opencode run "Read ~/omochi/opencode-setup-prompt.md and follow it."
 ```
+
+Windows (PowerShell 5.1 or newer):
 
 ```powershell
-# Windows bootstrap (PowerShell 5.1+): the same installer in PowerShell. It
-# installs OpenCode 2.0 via npm, because winget only ships 1.x.
-# (preview: download setup.ps1 and run it with -DryRun; ~\omochi is backed up first)
 powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/KabosuNeko/omochi/main/setup.ps1 | iex"
-
-# then (manual, cannot be automated):
-opencode auth login                        # pick "OpenCode" (covers Go + free models; stores the key)
-setx OPENCODE_API_KEY "sk-..."             # optional: only for env-based auth
-
-# AI-driven setup: discovers models, writes configs,
-# provisions templates, runs smoke tests. Safe to re-run = auto-update.
-opencode run "$(Get-Content $HOME\omochi\opencode-setup-prompt.md -Raw)"
+opencode auth login    # pick "OpenCode": covers Go and the free models
+cd $HOME; opencode run "Read ~/omochi/opencode-setup-prompt.md and follow it."
 ```
 
-## Layout
+If `opencode` is not found after the first line, open a new terminal.
 
-- `opencode-setup-prompt.md` - self-updating setup prompt + verified "known traps"; platform-aware (Linux + Windows)
-- `setup.sh` - Linux bootstrap installer (opencode, bun; installs skills, templates, and global AGENTS.md; `--dry-run`/`--repo`)
-- `setup.ps1` - Windows bootstrap installer (`-DryRun`/`-Repo`): npm or standalone opencode 2.0, bun via the official installer
-- `AGENTS.md` + `SPEC.md`/`ROADMAP.md`/`TASKS.md` - repo maintenance and project docs
-- `.agents/skills/` - 4 specialized skills installed to `~/.agents/skills/` by the setup scripts
-- `templates/project-docs/` - SPEC/ROADMAP/TASKS/AGENTS
-- `templates/global-AGENTS.md` - global `~/.config/opencode/AGENTS.md`
-- `.gitattributes` - LF working tree on every platform (Git Bash needs it)
-- `docs/` - SKILLS, LAYOUT, WORKFLOW reference docs
-- `scripts/` - validate.sh gate, test-install.sh / test-install.ps1 installer tests
-- `.github/workflows/validate.yml` - CI on push and pull request (Linux + Windows)
+The script installs OpenCode and bun if they are missing and clones this repo into
+`~/omochi`. To preview it, clone the repo yourself and run `bash setup.sh --dry-run`
+or `powershell -ExecutionPolicy Bypass -File setup.ps1 -DryRun`. Another repo URL goes in `--repo <url>` or `-Repo <url>`.
 
-## Validate
+To take the key from the environment instead of the login, set
+`OPENCODE_API_KEY` (fish: `set -Ux`, Windows: `setx`, then a new terminal). Never put a key in a config.
 
-```bash
-./scripts/validate.sh        # repo gate: files, git deny rules, skills, Bash, PowerShell, secrets
-./scripts/test-install.sh    # installer integration test (isolated HOME)
-./scripts/test-install.ps1   # Windows installer integration test (PowerShell)
-```
+## Update
 
-## Rules
+1. Upgrade OpenCode the way it was installed: `sudo pacman -Syu`, `opencode upgrade`,
+   or `npm install -g @opencode/cli@latest` if npm installed it (the default on
+   Windows).
+2. Run the last install command again. The prompt pulls omochi, re-runs the script,
+   replaces models that are gone, and shows what changed.
 
-- Never commit `auth.json`, `fish_variables`, API keys, `.env`. Only `{env:VAR}` in configs. `.gitignore` + `validate.sh` block the common ones.
-- No model IDs hardcoded in configs; everything is discovered at runtime by the prompt.
+A file that differs is first kept as `<file>.bak-<timestamp>`, and a skill as
+`skills.bak-<timestamp>/`. To undo a change, copy it back.
+
+## Remove
+
+1. Delete the omochi skills listed below from `~/.agents/skills` and
+   `~/.claude/skills`.
+2. Delete `~/.config/opencode/AGENTS.md`, `~/.config/opencode/templates/project-docs`
+   and `~/.claude/CLAUDE.md`, or restore their `.bak-*` copies.
+3. From `~/.config/opencode/opencode.jsonc`, remove the settings that are also in
+   `templates/opencode.jsonc`. From `~/.claude/settings.json`, remove the same deny
+   patterns.
+4. Run `claude plugin uninstall ponytail@ponytail`,
+   `claude plugin marketplace remove ponytail` and
+   `opencode service unset env OPENCODE_DISABLE_CLAUDE_CODE_SKILLS`.
+5. Delete `~/omochi`. OpenCode and bun stay. On Linux the script may also have
+   linked `bun`, `bunx`, `node` and `npx` in `~/.local/bin`.
+
+## What is inside
+
+| Path | Installed as |
+| --- | --- |
+| `.agents/skills/` | `~/.agents/skills/`, and `~/.claude/skills/` if `~/.claude` exists |
+| `templates/global-AGENTS.md` | `~/.config/opencode/AGENTS.md`, and `~/.claude/CLAUDE.md` if `~/.claude` exists |
+| `templates/project-docs/` | `~/.config/opencode/templates/project-docs/`: blank AGENTS, SPEC, ROADMAP and TASKS files for a new project |
+| `templates/opencode.jsonc` | merged into `~/.config/opencode/opencode.jsonc` by the prompt: models, git deny rules, the [ponytail](https://github.com/DietrichGebert/ponytail) plugin, the context7 docs server. The deny rules also go into `~/.claude/settings.json` if `~/.claude` exists |
+
+### Skills
+
+- `aspnet-mvc-framework`: ASP.NET MVC 5 on .NET Framework 4.x
+- `frontend-design`: design direction before UI code
+- `i-have-adhd`: replies shaped for a reader with ADHD; call it with
+  `/i-have-adhd`. Shortened from
+  [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) (MIT)
+- `quickshell`: Quickshell QML configs. Adapted from
+  [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack) (MIT)
+
+Maintainer notes are in [AGENTS.md](AGENTS.md).
