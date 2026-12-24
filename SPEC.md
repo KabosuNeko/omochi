@@ -2,9 +2,9 @@
 
 ## Problem
 
-Setting up opencode with a working model stack, plugins, routing, skills, and
-token-saving tooling is a long, error-prone manual process that breaks silently
-when model IDs or plugin APIs change. omochi is a portable, AI-driven setup
+Setting up opencode with a working model stack, plugins, routing, and skills
+is a long, error-prone manual process that breaks silently when model IDs or
+plugin APIs change. omochi is a portable, AI-driven setup
 that installs and re-runs itself.
 
 ## Users
@@ -15,20 +15,20 @@ that installs and re-runs itself.
 
 ## Required behavior
 
-- `setup.sh` bootstraps opencode, bun, and rtk, clones the repo into
-  `~/omochi`, and installs the repo's skills, templates, global `AGENTS.md`,
-  and rtk plugin - idempotent, with `--dry-run`, `--repo <url>`, and backup of
+- `setup.sh` bootstraps opencode and bun, clones the repo into
+  `~/omochi`, and installs the repo's skills, templates, and global
+  `AGENTS.md` - idempotent, with `--dry-run`, `--repo <url>`, and backup of
   any `~/omochi`, skill, or managed file it replaces.
-- Claude Code shares the skills, global rules, and rtk rewrite: when
+- Claude Code shares the skills and global rules: when
   `~/.claude` exists the setup scripts mirror the skills into
   `~/.claude/skills/` and the global rules into `~/.claude/CLAUDE.md`, and the
-  setup prompt installs the rtk hook.
+  setup prompt adds the git deny rules and ponytail.
 - `setup.ps1` mirrors the bootstrap on Windows (PowerShell 5.1+): opencode 2.0
   via npm (`@opencode/cli`) or the standalone zip, bun via the official
-  installer, rtk via winget or the prebuilt binary - same `-DryRun`/`-Repo`
+  installer - same `-DryRun`/`-Repo`
   options, backups, and idempotency as `setup.sh`.
 - `opencode-setup-prompt.md` is an AI-driven setup prompt that discovers live
-  models, writes OpenCode 2.0 native configs, configures rtk, verifies the
+  models, writes OpenCode 2.0 native configs, verifies the
   installed files, and runs smoke tests. Re-running it is the auto-update path:
   it first pulls omochi and re-runs the setup script.
 - Configs must not contain hardcoded model IDs; committed references are role
@@ -38,7 +38,7 @@ that installs and re-runs itself.
   name matching its directory).
 - `./scripts/validate.sh` gates the repository: required files, git
   deny rules, skill front matter and docs sync, non-empty templates, Bash
-  syntax, plugin transpile and behavior, ShellCheck, PowerShell parse checks, and no
+  syntax, ShellCheck, PowerShell parse checks, and no
   tracked credentials or runtime files.
 - `./scripts/test-install.sh` verifies `setup.sh` in an isolated environment;
   `./scripts/test-install.ps1` verifies `setup.ps1` the same way on Windows.
@@ -53,7 +53,7 @@ that installs and re-runs itself.
 - Updates: re-run the setup prompt; the diff review shows exactly what
   changed.
 - Failures degrade: free fallback models keep working while provider billing
-  is resolved; rtk disables itself when missing.
+  is resolved.
 
 ## Architecture and data flow
 
@@ -88,7 +88,7 @@ that installs and re-runs itself.
 - Distribution: no npm package, plugin manifest, or marketplace catalog.
   omochi is a personal setup repo - clone it and run the setup script.
 - Managing other editors or agents (Codex, Cursor), or Claude Code settings
-  beyond the shared skills, global rules, and rtk hook.
+  beyond the shared skills, global rules, deny rules, and ponytail.
 - Hardcoding or pinning model IDs in committed configs.
 - Bloating the setup with heavy third-party agent framework layers.
 
@@ -99,8 +99,6 @@ that installs and re-runs itself.
   dry-run behaviors.
 - `./scripts/test-install.ps1` passes the same checks for `setup.ps1` on
   Windows.
-- `./scripts/smoke.sh` exits 0 when the rtk plugin rewrites a bash command
-  (manual; needs a logged-in provider); `smoke.ps1` is the Windows variant.
 - CI runs the gate and the installer tests on push and pull request.
 - A fresh bootstrap plus the setup prompt produces a working opencode with
   discovered model IDs and passing smoke tests.

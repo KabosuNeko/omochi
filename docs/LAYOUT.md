@@ -16,9 +16,9 @@ instructions.
 
 ## Claude Code
 
-| Agent | Skills | Global rules | rtk rewrite |
-| --- | --- | --- | --- |
-| Claude Code | `~/.claude/skills/` (copied by the setup scripts when `~/.claude` exists) | `~/.claude/CLAUDE.md` (copy of `templates/global-AGENTS.md`) | hook in `~/.claude/settings.json` (`rtk init -g --hook-only --auto-patch`) |
+| Skills | Global rules | Deny rules |
+| --- | --- | --- |
+| `~/.claude/skills/` (copied by the setup scripts when `~/.claude` exists) | `~/.claude/CLAUDE.md` (copy of `templates/global-AGENTS.md`) | `permissions.deny` in `~/.claude/settings.json` (setup prompt, step 10) |
 
 ## Why this repository is not a home-directory mirror
 
@@ -30,12 +30,11 @@ configuration with private and ephemeral runtime state:
 - `opencode.db` and its snapshots
 - opencode/themes under `~/.local/share/opencode/`
 - `~/.cache/opencode/node_modules/` (npm plugin cache)
-- the rtk config (`~/.config/rtk/config.toml`; Windows: `%APPDATA%\rtk\config.toml`; machine-specific exclusions)
 
 Tracking or replacing those files would expose credentials and make the setup
 less portable. This repository manages only:
 
-- the setup workflow (`opencode-setup-prompt.md`, `setup.sh`, `plugins/`)
+- the setup workflow (`opencode-setup-prompt.md`, `setup.sh`, `setup.ps1`)
 - reusable skills (`.agents/skills/`)
 - portable templates (`templates/`)
 - reference docs (`docs/`)

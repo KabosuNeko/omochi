@@ -73,7 +73,7 @@ try {
   # anything; every invocation is logged.
   $env:OMOCHI_CALLS_LOG = $callsLog
   New-Item -ItemType Directory -Force -Path $fakeBin | Out-Null
-  foreach ($tool in 'opencode', 'bun', 'rtk') {
+  foreach ($tool in 'opencode', 'bun') {
     $lines = @('@echo off', 'echo %*>>"%OMOCHI_CALLS_LOG%"')
     if ($tool -eq 'opencode') { $lines += 'if "%1"=="--version" echo 2.0.1' }
     $lines += 'exit /b 0'
@@ -115,15 +115,11 @@ try {
   Assert ($installedSkillCount -eq $repoSkillCount) "installer installed $installedSkillCount skills, repository has $repoSkillCount"
   'ok: skills installed into ~/.agents/skills'
 
-  Assert (Test-Path -LiteralPath (Join-Path $freshHome '.config\opencode\plugins\rtk.ts')) 'installer did not install the rtk plugin'
-  $sourceHash = (Get-FileHash (Join-Path $repoRoot 'plugins\rtk.ts')).Hash
-  $installedHash = (Get-FileHash (Join-Path $freshHome '.config\opencode\plugins\rtk.ts')).Hash
-  Assert ($sourceHash -eq $installedHash) 'installed rtk plugin differs from the repository copy'
   $sourceHash = (Get-FileHash (Join-Path $repoRoot 'templates\global-AGENTS.md')).Hash
   $installedHash = (Get-FileHash (Join-Path $freshHome '.config\opencode\AGENTS.md')).Hash
   Assert ($sourceHash -eq $installedHash) 'installed global AGENTS.md differs from the template'
   Assert (Test-Path -LiteralPath (Join-Path $freshHome '.config\opencode\templates\project-docs\SPEC.md')) 'installer did not install the project-docs templates'
-  'ok: plugin, global AGENTS.md, and templates installed'
+  'ok: global AGENTS.md and templates installed'
 
   Assert (-not (Test-Path -LiteralPath (Join-Path $freshHome '.claude'))) 'installer created ~/.claude on a machine without Claude Code'
   $claudeHome = Join-Path $taskTestRoot 'claude home'
@@ -209,7 +205,6 @@ try {
   Assert ($result.Output -notmatch 'is not recognized') 'dry run produced a command-not-found error'
   Assert ($result.Output -match 'opencode-windows-(x64|arm64)') 'dry run did not preview the opencode download'
   Assert ($result.Output -match 'bun\.sh/install\.ps1') 'dry run did not preview the bun installer'
-  Assert ($result.Output -match 'rtk-x86_64-pc-windows-msvc') 'dry run did not preview the rtk download'
   'ok: dry run with missing tools previews installs without running them'
 
   'installer integration test passed'
