@@ -19,9 +19,6 @@ required_files=(
   "setup.sh"
   "setup.ps1"
   ".gitignore"
-  "plugins/rtk.ts"
-  "scripts/smoke.sh"
-  "scripts/smoke.ps1"
   "scripts/test-install.ps1"
   "docs/LAYOUT.md"
   "docs/SKILLS.md"
@@ -50,7 +47,7 @@ is_denied() {
   return 1
 }
 
-for prefix in "" "rtk " "rtk proxy " "env " "GIT_PAGER=cat " "bash -lc '"; do
+for prefix in "" "env " "GIT_PAGER=cat " "bash -lc '"; do
   for cmd in "git push --force" "git push origin main -f" "git push origin +main" \
     "git -C /x push --force" "git -C /x push origin +main" "git reset --hard" \
     "git reset HEAD~1 --hard" "git -C /x reset --hard" "git clean -fd" \
@@ -167,22 +164,9 @@ if [[ -n "$ps_bin" ]]; then
   fi
 fi
 
-# ---- plugin source ----------------------------------------------------------
+# ---- skill YAML -------------------------------------------------------------
 
-# OpenCode loads plugins/rtk.ts directly, so a syntax error ships as a broken
-# integration. Transpile it when bun is available; CI installs bun for this.
 if command -v bun >/dev/null 2>&1; then
-  plugin_check="$(mktemp)"
-  if ! bun build --no-bundle "$repo_root/plugins/rtk.ts" --outfile="$plugin_check" >/dev/null; then
-    fail "plugins/rtk.ts failed to transpile"
-  fi
-  rm -f "$plugin_check"
-
-  # The fake rtk is a shell script, which Windows cannot spawn directly.
-  if ! command -v cygpath >/dev/null 2>&1; then
-    "$repo_root/scripts/test-rtk-plugin.sh" || fail "plugins/rtk.ts behavior test failed"
-  fi
-
   # shellcheck disable=SC2016
   bun -e '
     let bad = 0

@@ -29,7 +29,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y shellcheck
 
-      - name: Install bun (used by validate.sh for the plugin transpile check)
+      - name: Install bun (used by validate.sh to parse the skill YAML)
         run: |
           curl -fsSL https://bun.sh/install | bash
           echo "$HOME/.bun/bin" >> "$GITHUB_PATH"

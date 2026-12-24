@@ -23,11 +23,6 @@ automatically.
 
 ## Command execution
 
-- Use raw commands when output matters: inspecting files, validating exact
-  stdout/stderr, checking exit status, or model discovery.
-- Use `rtk` for noisy validation commands (test suites, builds, broad
-  searches) only when a filtered summary is sufficient. If `rtk` hides needed
-  detail, rerun raw immediately.
 - Prefer running code, tests, and linters over guessing.
 - Read complete errors, logs, and stack traces before fixing them.
 

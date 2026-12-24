@@ -3,10 +3,10 @@
 ## Setup lifecycle
 
 1. Bootstrap with `setup.sh` (Linux) or `setup.ps1` (Windows): installs
-   opencode, bun, and rtk; clones this repository into `~/omochi`; installs
+   opencode and bun; clones this repository into `~/omochi`; installs
    the managed files - `.agents/skills/` to `~/.agents/skills/`,
-   `templates/project-docs/` and `templates/global-AGENTS.md` and
-   `plugins/rtk.ts` into `~/.config/opencode/`. Preview with
+   `templates/project-docs/` and `templates/global-AGENTS.md`
+   into `~/.config/opencode/`. Preview with
    `--dry-run`/`-DryRun`; `~/omochi` and any replaced config file or skill are
    backed up first (`~/omochi.bak-*`, `<path>.bak-*`).
 2. Manual and interactive, therefore not automatable:
@@ -21,7 +21,7 @@
    `opencode run "$(Get-Content $HOME\omochi\opencode-setup-prompt.md -Raw)"`).
    It refreshes the
    model list, assigns models by role, writes `~/.config/opencode/opencode.jsonc`,
-   configures rtk, verifies the installed files, and runs smoke tests.
+   verifies the installed files, and runs smoke tests.
 4. Review the diff of every changed file against its backup before accepting.
 
 ## How the setup prompt stays current
@@ -45,10 +45,6 @@
   setup prompt, or directly with `git -C ~/omochi pull && bash
   ~/omochi/setup.sh` (Windows: `git -C $HOME\omochi pull; powershell
   -ExecutionPolicy Bypass -File $HOME\omochi\setup.ps1`).
-- `plugins/rtk.ts` is installed into `~/.config/opencode/plugins/`; after
-  changing it run `./scripts/smoke.sh` (Windows: `./scripts/smoke.ps1`), which
-  fails unless `rtk gain -p` counts the command in its temporary directory. It needs a
-  logged-in provider, so it stays out of CI.
 - `templates/` holds portable templates (project docs, global AGENTS);
   update them when the setup prompt's provisioning changes.
 - `docs/` is reference material; point to it from `AGENTS.md` or skills rather
@@ -68,12 +64,3 @@
   `opencode plugin add <plugin>`; installed files live under
   `~/.cache/opencode/packages/<plugin>@<version>/node_modules/` (older trees
   also under `~/.cache/opencode/npm/<plugin>@<version>/`).
-- rtk stops rewriting commands: `./scripts/smoke.sh` (Windows:
-  `./scripts/smoke.ps1`) prints the `rtk gain -p` command count.
-  The plugin is installed from `plugins/rtk.ts` by the setup scripts; re-run
-  them, then confirm that `opencode plugin list` shows `rtk`.
-- Model discovery needs raw output: `opencode models` must not be wrapped by
-  rtk (excluded in the rtk config:
-  `~/.config/rtk/config.toml`, Windows: `%APPDATA%\rtk\config.toml`); when a
-  wrapped command fails, read the file in its `[full output: <path>]` hint
-  (under `~/.local/share/rtk/tee/`) instead of re-running.

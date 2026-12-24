@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# omochi bootstrap: install opencode + bun + rtk, fetch this repo, and install
-# the repo's skills, templates, global AGENTS.md, and rtk plugin.
-# Model discovery, opencode.jsonc, and the rtk config are done by the
-# AI-driven setup prompt - run it AFTER the manual steps below.
+# omochi bootstrap: install opencode + bun, fetch this repo, and install
+# the repo's skills, templates, and global AGENTS.md.
+# Model discovery and opencode.jsonc are done by the AI-driven setup prompt -
+# run it AFTER the manual steps below.
 
 DEFAULT_REPO_URL="https://github.com/KabosuNeko/omochi"
 REPO_URL="${AI_SETUP_REPO_URL:-$DEFAULT_REPO_URL}"
@@ -43,14 +43,12 @@ run() {
 
 # Piped installs: dry-run must not leak the preview into the receiving shell.
 pipe_install() {
-  local shell_cmd="$1"
-  shift
   if "$dry_run"; then
     printf '+'
     printf ' %q' "$@"
-    printf ' | %s\n' "$shell_cmd"
+    printf ' | bash\n'
   else
-    "$@" | "$shell_cmd"
+    "$@" | bash
   fi
 }
 
@@ -122,10 +120,10 @@ if ! has_cmd opencode; then
   if has_cmd pacman && has_cmd sudo; then
     if ! run sudo pacman -S --noconfirm opencode; then
       echo ">> pacman failed, trying official installer..."
-      pipe_install bash curl -fsSL https://opencode.ai/install
+      pipe_install curl -fsSL https://opencode.ai/install
     fi
   else
-    pipe_install bash curl -fsSL https://opencode.ai/install
+    pipe_install curl -fsSL https://opencode.ai/install
   fi
 fi
 
@@ -141,10 +139,10 @@ if ! has_cmd bun; then
   if has_cmd pacman && has_cmd sudo; then
     if ! run sudo pacman -S --noconfirm bun; then
       echo ">> pacman failed, trying official installer..."
-      pipe_install bash curl -fsSL https://bun.sh/install
+      pipe_install curl -fsSL https://bun.sh/install
     fi
   else
-    pipe_install bash curl -fsSL https://bun.sh/install
+    pipe_install curl -fsSL https://bun.sh/install
   fi
 fi
 
@@ -183,14 +181,6 @@ elif [[ "$(readlink "$node_shim")" == "$HOME/.bun/bin/bun" ]]; then
   fi
 fi
 
-# rtk (token saver): no pacman package - official installer, idempotent.
-# rtk config is provisioned by the AI-driven setup prompt; the plugin is
-# installed below with the other managed files.
-if ! has_cmd rtk && [[ ! -x "$HOME/.local/bin/rtk" ]]; then
-  echo ">> Installing rtk (official installer)..."
-  pipe_install sh curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh
-fi
-
 if [[ -d "$HOME/omochi/.git" ]]; then
   echo ">> ~/omochi already installed, skipping clone"
   origin="$(git -C "$HOME/omochi" remote get-url origin 2>/dev/null || true)"
@@ -214,7 +204,6 @@ opencode_dir="$HOME/.config/opencode"
 provision_tree "$repo/.agents/skills" "$HOME/.agents/skills"
 provision_tree "$repo/templates/project-docs" "$opencode_dir/templates/project-docs"
 provision_file "$repo/templates/global-AGENTS.md" "$opencode_dir/AGENTS.md"
-provision_file "$repo/plugins/rtk.ts" "$opencode_dir/plugins/rtk.ts"
 
 # Claude Code reads neither ~/.agents/skills nor ~/.config/opencode/AGENTS.md;
 # mirror both only where Claude Code is already set up.
@@ -227,16 +216,16 @@ cat <<'EOF'
 
 Bootstrap done. Manual steps (interactive / secret, cannot be automated):
 
-  1. fish_add_path ~/.local/bin     # fish; ensure rtk is in PATH if not already
+  1. fish_add_path ~/.local/bin     # fish; bun lives there if not already in PATH
   2. opencode auth login            # pick "OpenCode" (covers Go + free models)
   3. (optional) set -Ux OPENCODE_API_KEY "sk-..."   # env-based auth only; step 2 already stores the key
   4. opencode run "$(cat ~/omochi/opencode-setup-prompt.md)"
                                     # AI-driven setup: discovers models, writes configs,
-                                    # configures rtk, runs smoke tests
+                                    # runs smoke tests
 
 Installed from this repo: ~/.agents/skills, ~/.config/opencode/AGENTS.md,
-~/.config/opencode/templates/project-docs, ~/.config/opencode/plugins/rtk.ts,
-and, when ~/.claude exists, ~/.claude/skills and ~/.claude/CLAUDE.md.
+~/.config/opencode/templates/project-docs, and,
+when ~/.claude exists, ~/.claude/skills and ~/.claude/CLAUDE.md.
 To update them:
   git -C ~/omochi pull && bash ~/omochi/setup.sh
 EOF

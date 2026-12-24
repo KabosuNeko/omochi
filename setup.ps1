@@ -1,9 +1,9 @@
 #!/usr/bin/env pwsh
 #Requires -Version 5.1
-# omochi bootstrap (Windows): install opencode + bun + rtk, fetch this repo,
-# and install the repo's skills, templates, global AGENTS.md, and rtk plugin.
-# Model discovery, opencode.jsonc, and the rtk config are done by the
-# AI-driven setup prompt - run it AFTER the manual steps below.
+# omochi bootstrap (Windows): install opencode + bun, fetch this repo,
+# and install the repo's skills, templates, and global AGENTS.md.
+# Model discovery and opencode.jsonc are done by the AI-driven setup prompt -
+# run it AFTER the manual steps below.
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File setup.ps1 [-DryRun] [-Repo <url>]
@@ -29,7 +29,7 @@ function Test-Tool([string]$Name) {
   return [bool](Get-Command $Name -ErrorAction SilentlyContinue)
 }
 
-# winget/bun add themselves to the user PATH; pick that up mid-run.
+# npm/bun add themselves to the user PATH; pick that up mid-run.
 function Update-SessionPath {
   $machine = [Environment]::GetEnvironmentVariable('Path', 'Machine')
   $user = [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -164,20 +164,6 @@ if (-not (Test-Tool 'bun')) {
   }
 }
 
-if (-not (Test-Tool 'rtk')) {
-  if (Test-Tool 'winget') {
-    Write-Host '>> Installing rtk (winget)...'
-    Invoke-Managed 'winget install --id rtk-ai.rtk -e --accept-package-agreements --accept-source-agreements --disable-interactivity' {
-      winget install --id rtk-ai.rtk -e --accept-package-agreements --accept-source-agreements --disable-interactivity
-      if ($LASTEXITCODE -ne 0) { throw 'winget install rtk failed' }
-      Update-SessionPath
-    }
-  } else {
-    Write-Host '>> Installing rtk (prebuilt binary)...'
-    Install-ZipTool 'https://github.com/rtk-ai/rtk/releases/latest/download/rtk-x86_64-pc-windows-msvc.zip' (Join-Path $HOME '.local\bin') 'rtk.exe'
-  }
-}
-
 $repoDir = Join-Path $HOME 'omochi'
 if (Test-Path -LiteralPath (Join-Path $repoDir '.git')) {
   Write-Host '>> ~/omochi already installed, skipping clone'
@@ -205,7 +191,6 @@ $opencodeDir = Join-Path $HOME '.config\opencode'
 Install-Tree (Join-Path $repoDir '.agents\skills') (Join-Path $HOME '.agents\skills')
 Install-Tree (Join-Path $repoDir 'templates\project-docs') (Join-Path $opencodeDir 'templates\project-docs')
 Install-File (Join-Path $repoDir 'templates\global-AGENTS.md') (Join-Path $opencodeDir 'AGENTS.md')
-Install-File (Join-Path $repoDir 'plugins\rtk.ts') (Join-Path $opencodeDir 'plugins\rtk.ts')
 
 # Claude Code reads neither ~/.agents/skills nor ~/.config/opencode/AGENTS.md;
 # mirror both only where Claude Code is already set up.
@@ -223,11 +208,11 @@ Bootstrap done. Manual steps (interactive / secret, cannot be automated):
   2. (optional) setx OPENCODE_API_KEY "sk-..."   # env-based auth only; new terminal required
   3. opencode run "$(Get-Content $HOME\omochi\opencode-setup-prompt.md -Raw)"
                                     # AI-driven setup: discovers models, writes configs,
-                                    # configures rtk, runs smoke tests
+                                    # runs smoke tests
 
 Installed from this repo: ~/.agents/skills, ~/.config/opencode/AGENTS.md,
-~/.config/opencode/templates/project-docs, ~/.config/opencode/plugins/rtk.ts,
-and, when ~/.claude exists, ~/.claude/skills and ~/.claude/CLAUDE.md.
+~/.config/opencode/templates/project-docs, and,
+when ~/.claude exists, ~/.claude/skills and ~/.claude/CLAUDE.md.
 To update them:
   git -C $HOME\omochi pull; powershell -ExecutionPolicy Bypass -File $HOME\omochi\setup.ps1
 '@

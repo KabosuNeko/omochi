@@ -73,7 +73,7 @@ try {
   # anything; every invocation is logged.
   $env:OMOCHI_CALLS_LOG = $callsLog
   New-Item -ItemType Directory -Force -Path $fakeBin | Out-Null
-  foreach ($tool in 'opencode', 'bun', 'rtk') {
+  foreach ($tool in 'opencode', 'bun') {
     $lines = @('@echo off', 'echo %*>>"%OMOCHI_CALLS_LOG%"')
     if ($tool -eq 'opencode') { $lines += 'if "%1"=="--version" echo 2.0.1' }
     $lines += 'exit /b 0'
@@ -115,15 +115,11 @@ try {
   Assert ($installedSkillCount -eq $repoSkillCount) "installer installed $installedSkillCount skills, repository has $repoSkillCount"
   'ok: skills installed into ~/.agents/skills'
 
-  Assert (Test-Path -LiteralPath (Join-Path $freshHome '.config\opencode\plugins\rtk.ts')) 'installer did not install the rtk plugin'
-  $sourceHash = (Get-FileHash (Join-Path $repoRoot 'plugins\rtk.ts')).Hash
-  $installedHash = (Get-FileHash (Join-Path $freshHome '.config\opencode\plugins\rtk.ts')).Hash
-  Assert ($sourceHash -eq $installedHash) 'installed rtk plugin differs from the repository copy'
   $sourceHash = (Get-FileHash (Join-Path $repoRoot 'templates\global-AGENTS.md')).Hash
   $installedHash = (Get-FileHash (Join-Path $freshHome '.config\opencode\AGENTS.md')).Hash
   Assert ($sourceHash -eq $installedHash) 'installed global AGENTS.md differs from the template'
   Assert (Test-Path -LiteralPath (Join-Path $freshHome '.config\opencode\templates\project-docs\SPEC.md')) 'installer did not install the project-docs templates'
-  'ok: plugin, global AGENTS.md, and templates installed'
+  'ok: global AGENTS.md and templates installed'
 
   Assert (-not (Test-Path -LiteralPath (Join-Path $freshHome '.claude'))) 'installer created ~/.claude on a machine without Claude Code'
   $claudeHome = Join-Path $taskTestRoot 'claude home'
@@ -160,8 +156,8 @@ try {
   'ok: OpenCode 1.x and an ignored repo are reported'
 
   $dirtyHome = Join-Path $taskTestRoot 'dirty home'
-  New-Item -ItemType Directory -Force -Path (Join-Path $dirtyHome 'omochi'), (Join-Path $dirtyHome '.config\opencode'), (Join-Path $dirtyHome '.agents\skills\bug-hunt') | Out-Null
-  Set-Content -Path (Join-Path $dirtyHome '.agents\skills\bug-hunt\SKILL.md') -Value 'my skill'
+  New-Item -ItemType Directory -Force -Path (Join-Path $dirtyHome 'omochi'), (Join-Path $dirtyHome '.config\opencode'), (Join-Path $dirtyHome '.agents\skills\quickshell') | Out-Null
+  Set-Content -Path (Join-Path $dirtyHome '.agents\skills\quickshell\SKILL.md') -Value 'my skill'
   Set-Content -Path (Join-Path $dirtyHome 'omochi\marker.txt') -Value 'user data'
   Set-Content -Path (Join-Path $dirtyHome '.config\opencode\AGENTS.md') -Value 'local edit'
   $result = Invoke-Setup -TestHome $dirtyHome -PathPrefix $fakeBin -RepoUrl $repoUrl
@@ -184,8 +180,8 @@ try {
   $skillBackups = @(Get-ChildItem (Join-Path $dirtyHome '.agents') -Directory -Filter 'skills.bak-*' | Get-ChildItem -Recurse -File)
   Assert ($skillBackups.Count -eq 1) "expected one backup of a locally edited skill, found $($skillBackups.Count)"
   Assert ((Get-Content -LiteralPath $skillBackups[0].FullName -Raw).Trim() -eq 'my skill') 'skill backup did not preserve the local edit'
-  $sourceHash = (Get-FileHash (Join-Path $repoRoot '.agents\skills\bug-hunt\SKILL.md')).Hash
-  $installedHash = (Get-FileHash (Join-Path $dirtyHome '.agents\skills\bug-hunt\SKILL.md')).Hash
+  $sourceHash = (Get-FileHash (Join-Path $repoRoot '.agents\skills\quickshell\SKILL.md')).Hash
+  $installedHash = (Get-FileHash (Join-Path $dirtyHome '.agents\skills\quickshell\SKILL.md')).Hash
   Assert ($sourceHash -eq $installedHash) 'locally edited skill was not replaced'
   'ok: a locally edited skill is backed up outside the skill tree then replaced'
 
@@ -209,7 +205,6 @@ try {
   Assert ($result.Output -notmatch 'is not recognized') 'dry run produced a command-not-found error'
   Assert ($result.Output -match 'opencode-windows-(x64|arm64)') 'dry run did not preview the opencode download'
   Assert ($result.Output -match 'bun\.sh/install\.ps1') 'dry run did not preview the bun installer'
-  Assert ($result.Output -match 'rtk-x86_64-pc-windows-msvc') 'dry run did not preview the rtk download'
   'ok: dry run with missing tools previews installs without running them'
 
   'installer integration test passed'

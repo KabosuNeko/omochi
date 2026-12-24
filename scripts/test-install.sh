@@ -19,7 +19,7 @@ fail() {
 }
 
 mkdir -p "$fake_bin"
-for tool in opencode bun rtk; do
+for tool in opencode bun; do
   cat >"$fake_bin/$tool" <<EOF
 #!/usr/bin/env bash
 printf '%s\\n' "\$*" >>"\$OMOCHI_CALLS_LOG"
@@ -53,15 +53,11 @@ installed_skill_count="$(find "$fresh_home/.agents/skills" -name SKILL.md 2>/dev
   fail "installer installed $installed_skill_count skills, repository has $repo_skill_count"
 printf 'ok: skills installed into ~/.agents/skills\n'
 
-[[ -f "$fresh_home/.config/opencode/plugins/rtk.ts" ]] ||
-  fail "installer did not install the rtk plugin"
-cmp -s "$repo_root/plugins/rtk.ts" "$fresh_home/.config/opencode/plugins/rtk.ts" ||
-  fail "installed rtk plugin differs from the repository copy"
 cmp -s "$repo_root/templates/global-AGENTS.md" "$fresh_home/.config/opencode/AGENTS.md" ||
   fail "installed global AGENTS.md differs from the template"
 [[ -f "$fresh_home/.config/opencode/templates/project-docs/SPEC.md" ]] ||
   fail "installer did not install the project-docs templates"
-printf 'ok: plugin, global AGENTS.md, and templates installed\n'
+printf 'ok: global AGENTS.md and templates installed\n'
 
 [[ ! -e "$fresh_home/.claude" ]] || fail "installer created ~/.claude on a machine without Claude Code"
 claude_home="$task_test_root/claude home"
@@ -92,8 +88,8 @@ shopt -u nullglob
 printf 'ok: re-running the installer keeps the skill set\n'
 
 dirty_home="$task_test_root/dirty home"
-mkdir -p "$dirty_home/omochi" "$dirty_home/.config/opencode" "$dirty_home/.agents/skills/bug-hunt"
-printf 'my skill' >"$dirty_home/.agents/skills/bug-hunt/SKILL.md"
+mkdir -p "$dirty_home/omochi" "$dirty_home/.config/opencode" "$dirty_home/.agents/skills/quickshell"
+printf 'my skill' >"$dirty_home/.agents/skills/quickshell/SKILL.md"
 printf 'user data' >"$dirty_home/omochi/marker.txt"
 printf 'local edit' >"$dirty_home/.config/opencode/AGENTS.md"
 HOME="$dirty_home" PATH="$fake_bin:$PATH" AI_SETUP_REPO_URL="$repourl" \
@@ -120,13 +116,13 @@ cmp -s "$repo_root/templates/global-AGENTS.md" "$dirty_home/.config/opencode/AGE
 printf 'ok: a locally edited AGENTS.md is backed up then replaced\n'
 
 shopt -s nullglob
-skill_backups=("$dirty_home/.agents/skills.bak-"*/bug-hunt/SKILL.md)
+skill_backups=("$dirty_home/.agents/skills.bak-"*/quickshell/SKILL.md)
 shopt -u nullglob
 [[ ${#skill_backups[@]} -eq 1 ]] || fail "expected one backup of a locally edited skill"
 [[ "$(cat "${skill_backups[0]}")" == "my skill" ]] || fail "skill backup did not preserve the local edit"
 [[ "$(find "$dirty_home/.agents" -path '*.bak-*' -type f | wc -l | tr -d ' ')" -eq 1 ]] ||
   fail "installer backed up skills that were not edited"
-cmp -s "$repo_root/.agents/skills/bug-hunt/SKILL.md" "$dirty_home/.agents/skills/bug-hunt/SKILL.md" ||
+cmp -s "$repo_root/.agents/skills/quickshell/SKILL.md" "$dirty_home/.agents/skills/quickshell/SKILL.md" ||
   fail "locally edited skill was not replaced"
 printf 'ok: a locally edited skill is backed up outside the skill tree then replaced\n'
 
@@ -136,7 +132,7 @@ git clone -q "$repourl" "$link_home/omochi"
 ln -s "$link_home/omochi/.agents/skills" "$link_home/.agents/skills"
 HOME="$link_home" PATH="$fake_bin:$PATH" AI_SETUP_REPO_URL="$repourl" \
   bash "$repo_root/setup.sh" >/dev/null || fail "installer failed on skills symlinked to ~/omochi"
-[[ -f "$link_home/.config/opencode/plugins/rtk.ts" && -z "$(git -C "$link_home/omochi" status --porcelain)" ]] ||
+[[ -f "$link_home/.config/opencode/AGENTS.md" && -z "$(git -C "$link_home/omochi" status --porcelain)" ]] ||
   fail "installer did not finish cleanly on skills symlinked to ~/omochi"
 printf 'ok: skills symlinked to ~/omochi are left alone\n'
 
@@ -204,10 +200,6 @@ set -e
 if grep -q 'opencode.ai/install' "$task_test_root/missing-tools.dry-std"; then
   grep -q '| bash$' "$task_test_root/missing-tools.dry-std" ||
     fail "dry run previewed the opencode installer without a terminating pipe target"
-fi
-if grep -q 'raw.githubusercontent.com/rtk-ai/rtk' "$task_test_root/missing-tools.dry-std"; then
-  grep -q '| sh$' "$task_test_root/missing-tools.dry-std" ||
-    fail "dry run previewed the rtk installer without a terminating pipe target"
 fi
 printf 'ok: dry run previews piped installs without leaking into the pipe\n'
 
