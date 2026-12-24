@@ -130,8 +130,8 @@
    - Primary coding agent uses <main> (cheapest fast reasoning on Go).
    - Background worker & title generator use <worker> (a live free model).
    - Plan agent uses <planner> (code-capable Qwen on Go).
-   - Persona roles (bug hunting, frontend design, quickshell, test writing,
-     refactoring) come from omochi's 8 skills under ~/.agents/skills/;
+   - Specialized work (frontend design, quickshell, ASP.NET MVC) comes from
+     omochi's 4 skills under ~/.agents/skills/;
      review, audit, and shortcut-debt come from the ponytail plugin.
  6. Free-tier fallback: since OpenCode 2.4 `opencode auth login` has one
     "OpenCode" option that covers the Go and the free models. Free models may
@@ -140,13 +140,14 @@
     models from `opencode models`.
  7. Specialized skills: setup.sh installed the repository's skill set into
     ~/.agents/skills/<name>/SKILL.md. Verify; never re-author skill content.
-    - Source of truth: ~/omochi/.agents/skills/ (8 skills, listed in
+    - Source of truth: ~/omochi/.agents/skills/ (4 skills, listed in
       docs/SKILLS.md). `ls ~/.agents/skills` must show the same names, and each
       directory needs a SKILL.md with name + description front matter.
     - The setup script never prunes: move any ponytail*, code-review,
       docs-reader, typesafe-ai, api-designer, database-architect,
       docker-expert, git-workflow, security-audit, linux-sysadmin, python-ai,
-      or bash-scripting directory out of
+      bash-scripting, bug-hunt, grill-me, refactor-human-code, or test-writer
+      directory out of
       ~/.agents/skills and ~/.claude/skills into the sibling
       `skills.bak-<date>` directory, and list what moved. Never delete them:
       one may be the user's own skill. A stale ponytail copy shadows the

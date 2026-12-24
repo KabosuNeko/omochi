@@ -88,8 +88,8 @@ shopt -u nullglob
 printf 'ok: re-running the installer keeps the skill set\n'
 
 dirty_home="$task_test_root/dirty home"
-mkdir -p "$dirty_home/omochi" "$dirty_home/.config/opencode" "$dirty_home/.agents/skills/bug-hunt"
-printf 'my skill' >"$dirty_home/.agents/skills/bug-hunt/SKILL.md"
+mkdir -p "$dirty_home/omochi" "$dirty_home/.config/opencode" "$dirty_home/.agents/skills/quickshell"
+printf 'my skill' >"$dirty_home/.agents/skills/quickshell/SKILL.md"
 printf 'user data' >"$dirty_home/omochi/marker.txt"
 printf 'local edit' >"$dirty_home/.config/opencode/AGENTS.md"
 HOME="$dirty_home" PATH="$fake_bin:$PATH" AI_SETUP_REPO_URL="$repourl" \
@@ -116,13 +116,13 @@ cmp -s "$repo_root/templates/global-AGENTS.md" "$dirty_home/.config/opencode/AGE
 printf 'ok: a locally edited AGENTS.md is backed up then replaced\n'
 
 shopt -s nullglob
-skill_backups=("$dirty_home/.agents/skills.bak-"*/bug-hunt/SKILL.md)
+skill_backups=("$dirty_home/.agents/skills.bak-"*/quickshell/SKILL.md)
 shopt -u nullglob
 [[ ${#skill_backups[@]} -eq 1 ]] || fail "expected one backup of a locally edited skill"
 [[ "$(cat "${skill_backups[0]}")" == "my skill" ]] || fail "skill backup did not preserve the local edit"
 [[ "$(find "$dirty_home/.agents" -path '*.bak-*' -type f | wc -l | tr -d ' ')" -eq 1 ]] ||
   fail "installer backed up skills that were not edited"
-cmp -s "$repo_root/.agents/skills/bug-hunt/SKILL.md" "$dirty_home/.agents/skills/bug-hunt/SKILL.md" ||
+cmp -s "$repo_root/.agents/skills/quickshell/SKILL.md" "$dirty_home/.agents/skills/quickshell/SKILL.md" ||
   fail "locally edited skill was not replaced"
 printf 'ok: a locally edited skill is backed up outside the skill tree then replaced\n'
 

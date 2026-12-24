@@ -156,8 +156,8 @@ try {
   'ok: OpenCode 1.x and an ignored repo are reported'
 
   $dirtyHome = Join-Path $taskTestRoot 'dirty home'
-  New-Item -ItemType Directory -Force -Path (Join-Path $dirtyHome 'omochi'), (Join-Path $dirtyHome '.config\opencode'), (Join-Path $dirtyHome '.agents\skills\bug-hunt') | Out-Null
-  Set-Content -Path (Join-Path $dirtyHome '.agents\skills\bug-hunt\SKILL.md') -Value 'my skill'
+  New-Item -ItemType Directory -Force -Path (Join-Path $dirtyHome 'omochi'), (Join-Path $dirtyHome '.config\opencode'), (Join-Path $dirtyHome '.agents\skills\quickshell') | Out-Null
+  Set-Content -Path (Join-Path $dirtyHome '.agents\skills\quickshell\SKILL.md') -Value 'my skill'
   Set-Content -Path (Join-Path $dirtyHome 'omochi\marker.txt') -Value 'user data'
   Set-Content -Path (Join-Path $dirtyHome '.config\opencode\AGENTS.md') -Value 'local edit'
   $result = Invoke-Setup -TestHome $dirtyHome -PathPrefix $fakeBin -RepoUrl $repoUrl
@@ -180,8 +180,8 @@ try {
   $skillBackups = @(Get-ChildItem (Join-Path $dirtyHome '.agents') -Directory -Filter 'skills.bak-*' | Get-ChildItem -Recurse -File)
   Assert ($skillBackups.Count -eq 1) "expected one backup of a locally edited skill, found $($skillBackups.Count)"
   Assert ((Get-Content -LiteralPath $skillBackups[0].FullName -Raw).Trim() -eq 'my skill') 'skill backup did not preserve the local edit'
-  $sourceHash = (Get-FileHash (Join-Path $repoRoot '.agents\skills\bug-hunt\SKILL.md')).Hash
-  $installedHash = (Get-FileHash (Join-Path $dirtyHome '.agents\skills\bug-hunt\SKILL.md')).Hash
+  $sourceHash = (Get-FileHash (Join-Path $repoRoot '.agents\skills\quickshell\SKILL.md')).Hash
+  $installedHash = (Get-FileHash (Join-Path $dirtyHome '.agents\skills\quickshell\SKILL.md')).Hash
   Assert ($sourceHash -eq $installedHash) 'locally edited skill was not replaced'
   'ok: a locally edited skill is backed up outside the skill tree then replaced'
 

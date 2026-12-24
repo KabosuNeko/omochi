@@ -61,13 +61,9 @@ loads global locations. The setup scripts install this repository's skills into
 ## Repository skills
 
 - `aspnet-mvc-framework`
-- `bug-hunt`
 - `frontend-design`
-- `grill-me`
 - `i-have-adhd`
 - `quickshell`
-- `refactor-human-code`
-- `test-writer`
 
 Run `./scripts/validate.sh` after adding or changing a skill. Validation fails
 when this list and the skill directories drift apart, when front matter is
@@ -75,8 +71,9 @@ malformed, or when a skill hardcodes a model ID.
 
 ## External skill sources
 
-- `i-have-adhd` (ayghri/i-have-adhd, MIT) is vendored; keep its `LICENSE` file
-  next to it.
+- `i-have-adhd` is shortened from ayghri/i-have-adhd (MIT); keep its `LICENSE`
+  file next to it. Do not set `disable-model-invocation` on it: OpenCode has no
+  slash entry for skills, so hiding the description breaks `/i-have-adhd` there.
 - `quickshell` is adapted from ChrisTitusTech/titstack (MIT); keep its `LICENSE`
   file next to it.
 - DietrichGebert/ponytail (MIT) is installed as the OpenCode plugin

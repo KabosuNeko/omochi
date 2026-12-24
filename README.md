@@ -39,7 +39,7 @@ opencode run "$(Get-Content $HOME\omochi\opencode-setup-prompt.md -Raw)"
 - `setup.sh` - Linux bootstrap installer (opencode, bun; installs skills, templates, and global AGENTS.md; `--dry-run`/`--repo`)
 - `setup.ps1` - Windows bootstrap installer (`-DryRun`/`-Repo`): npm or standalone opencode 2.0, bun via the official installer
 - `AGENTS.md` + `SPEC.md`/`ROADMAP.md`/`TASKS.md` - repo maintenance and project docs
-- `.agents/skills/` - 8 specialized skills installed to `~/.agents/skills/` by the setup scripts
+- `.agents/skills/` - 4 specialized skills installed to `~/.agents/skills/` by the setup scripts
 - `templates/project-docs/` - SPEC/ROADMAP/TASKS/AGENTS
 - `templates/global-AGENTS.md` - global `~/.config/opencode/AGENTS.md`
 - `.gitattributes` - LF working tree on every platform (Git Bash needs it)
