@@ -206,9 +206,8 @@ Bootstrap done. Manual steps (interactive / secret, cannot be automated):
 
   1. opencode auth login            # pick "OpenCode" (covers Go + free models)
   2. (optional) setx OPENCODE_API_KEY "sk-..."   # env-based auth only; new terminal required
-  3. opencode run "$(Get-Content $HOME\omochi\opencode-setup-prompt.md -Raw)"
-                                    # AI-driven setup: discovers models, writes configs,
-                                    # runs smoke tests
+  3. cd $HOME; opencode run "Read ~/omochi/opencode-setup-prompt.md and follow it."
+                                    # chooses models, merges the config, checks the result
 
 Installed from this repo: ~/.agents/skills, ~/.config/opencode/AGENTS.md,
 ~/.config/opencode/templates/project-docs, and,

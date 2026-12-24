@@ -24,6 +24,7 @@ required_files=(
   "docs/SKILLS.md"
   "docs/WORKFLOW.md"
   "templates/global-AGENTS.md"
+  "templates/opencode.jsonc"
   "templates/project-docs/AGENTS.md"
   "templates/project-docs/ROADMAP.md"
   "templates/project-docs/SPEC.md"
@@ -34,9 +35,19 @@ for relative in "${required_files[@]}"; do
   [[ -f "$repo_root/$relative" ]] || fail "missing $relative"
 done
 
-# ---- git deny rules in the setup prompt -------------------------------------
+# ---- opencode.jsonc template ------------------------------------------------
 
-deny_rules="$(sed -n 's/^ *"\(.*\)": "deny",\{0,1\}$/\1/p' "$repo_root/opencode-setup-prompt.md")"
+config="$repo_root/templates/opencode.jsonc"
+config_models="$(grep -oE '"(small_)?model": *"[^"]*"' "$config" | sed 's/.*: *//' | sort | tr -d '\n' || true)"
+[[ "$config_models" == '"<main>""<planner>""<worker>"' ]] ||
+  fail "templates/opencode.jsonc must name each model role once and no model ID: $config_models"
+
+if command -v bun >/dev/null 2>&1; then
+  bun -e 'Bun.JSONC.parse(await Bun.file(process.argv[1]).text())' "$config" ||
+    fail "templates/opencode.jsonc is not valid JSONC"
+fi
+
+deny_rules="$(sed -n 's/^ *"\(.*\)": "deny",\{0,1\}$/\1/p' "$config")"
 
 is_denied() {
   local rule
@@ -48,14 +59,15 @@ is_denied() {
 }
 
 for prefix in "" "env " "GIT_PAGER=cat " "bash -lc '"; do
-  for cmd in "git push --force" "git push origin main -f" "git push origin +main" \
-    "git -C /x push --force" "git -C /x push origin +main" "git reset --hard" \
+  for cmd in "git push --force" "git push -f" "git push origin main -f" "git push origin +main" \
+    "git -C /x push --force" "git -C /x push -f" "git -C /x push origin -f" \
+    "git -C /x push origin +main" "git reset --hard" \
     "git reset HEAD~1 --hard" "git -C /x reset --hard" "git clean -fd" \
     "git -C /x clean -fd" "gh repo delete x"; do
-    is_denied "$prefix$cmd" || fail "opencode-setup-prompt.md does not deny: $prefix$cmd"
+    is_denied "$prefix$cmd" || fail "templates/opencode.jsonc does not deny: $prefix$cmd"
   done
   for cmd in "git status" "git push origin my-fix" "git -C /x push origin my-fix" "git reset HEAD~1"; do
-    ! is_denied "$prefix$cmd" || fail "opencode-setup-prompt.md denies a safe command: $prefix$cmd"
+    ! is_denied "$prefix$cmd" || fail "templates/opencode.jsonc denies a safe command: $prefix$cmd"
   done
 done
 
