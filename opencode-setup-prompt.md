@@ -179,8 +179,8 @@
       ~/.claude/settings.json as `Bash(<pattern>)`, replacing the older ones
       there too (Claude Code misses `bash -lc '...'` without the leading `*`;
       verified 2026-12-22).
-    - If `claude plugin list` shows no ponytail, install it, because the global
-      rules rely on it: `claude plugin marketplace add DietrichGebert/ponytail`
+    - If `claude plugin list` shows no ponytail, install it (it carries the
+      minimal-change rules): `claude plugin marketplace add DietrichGebert/ponytail`
       then `claude plugin install ponytail@ponytail`.
     - Earlier versions of this setup installed rtk. If present, move
       ~/.config/opencode/plugins/rtk.ts out of the plugins directory and remove
