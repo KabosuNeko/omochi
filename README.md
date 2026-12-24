@@ -24,17 +24,20 @@ opencode auth login    # pick "OpenCode": covers Go and the free models
 cd $HOME; opencode run "Read ~/omochi/opencode-setup-prompt.md and follow it."
 ```
 
+If `opencode` is not found after the first line, open a new terminal.
+
 The script installs OpenCode and bun if they are missing and clones this repo into
-`~/omochi`. To preview it, clone the repo yourself and run `setup.sh --dry-run`
-or `setup.ps1 -DryRun`. Another repo URL goes in `--repo <url>` or `-Repo <url>`.
+`~/omochi`. To preview it, clone the repo yourself and run `bash setup.sh --dry-run`
+or `powershell -ExecutionPolicy Bypass -File setup.ps1 -DryRun`. Another repo URL goes in `--repo <url>` or `-Repo <url>`.
 
 To take the key from the environment instead of the login, set
-`OPENCODE_API_KEY` (fish: `set -Ux`, Windows: `setx`). Never put a key in a config.
+`OPENCODE_API_KEY` (fish: `set -Ux`, Windows: `setx`, then a new terminal). Never put a key in a config.
 
 ## Update
 
 1. Upgrade OpenCode the way it was installed: `sudo pacman -Syu`, `opencode upgrade`,
-   or on Windows `npm install -g @opencode/cli@latest`.
+   or `npm install -g @opencode/cli@latest` if npm installed it (the default on
+   Windows).
 2. Run the last install command again. The prompt pulls omochi, re-runs the script,
    replaces models that are gone, and shows what changed.
 
@@ -50,7 +53,8 @@ A file that differs is first kept as `<file>.bak-<timestamp>`, and a skill as
 3. From `~/.config/opencode/opencode.jsonc`, remove the settings that are also in
    `templates/opencode.jsonc`. From `~/.claude/settings.json`, remove the same deny
    patterns.
-4. Run `claude plugin uninstall ponytail@ponytail` and
+4. Run `claude plugin uninstall ponytail@ponytail`,
+   `claude plugin marketplace remove ponytail` and
    `opencode service unset env OPENCODE_DISABLE_CLAUDE_CODE_SKILLS`.
 5. Delete `~/omochi`. OpenCode and bun stay. On Linux the script may also have
    linked `bun`, `bunx`, `node` and `npx` in `~/.local/bin`.
@@ -62,7 +66,7 @@ A file that differs is first kept as `<file>.bak-<timestamp>`, and a skill as
 | `.agents/skills/` | `~/.agents/skills/`, and `~/.claude/skills/` if `~/.claude` exists |
 | `templates/global-AGENTS.md` | `~/.config/opencode/AGENTS.md`, and `~/.claude/CLAUDE.md` if `~/.claude` exists |
 | `templates/project-docs/` | `~/.config/opencode/templates/project-docs/`: blank AGENTS, SPEC, ROADMAP and TASKS files for a new project |
-| `templates/opencode.jsonc` | merged into `~/.config/opencode/opencode.jsonc` by the prompt: models, git deny rules, the [ponytail](https://github.com/DietrichGebert/ponytail) plugin, the context7 docs server |
+| `templates/opencode.jsonc` | merged into `~/.config/opencode/opencode.jsonc` by the prompt: models, git deny rules, the [ponytail](https://github.com/DietrichGebert/ponytail) plugin, the context7 docs server. The deny rules also go into `~/.claude/settings.json` if `~/.claude` exists |
 
 ### Skills
 

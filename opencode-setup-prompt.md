@@ -26,7 +26,8 @@ the new version.
 | `<planner>`: planning, review | Cheap on Go, good at code, 1M context; vision is a plus | qwen3.7-plus, qwen3.8-max, deepseek-v4-pro |
 
 - Keep a role's current model while it is live and still fits.
-- Avoid tiers around $1 in / $4 out per million tokens and above, such as kimi and full-size glm.
+- Prices, limits, and image input are in `opencode api model.list`; judge by those, not by the name.
+- Avoid tiers around $1 in / $4 out per million tokens and above.
 - `<worker>` must be free, so one model keeps working at zero balance. If no Go model is listed, use
   free models for all roles and tell the user.
 - Test each choice: `opencode run -m <model> "Reply with exactly: OK"`.
@@ -85,5 +86,7 @@ Use `$HOME`, not `~`, in native commands: PowerShell 5.1 does not expand `~`. Ru
 
 - A listed Go model that fails may be blocked by the workspace: DeepSeek V4.1 Flash needs an owner
   to select Global under Settings > Privacy > Regions.
+- A free model that fails may need "Allow free endpoints that train on request data" in the same
+  Privacy settings; otherwise try the Go provider's `*-free` models.
 - "Insufficient balance" affects only paid models. "This API key has expired" needs a new key from
   the console, stored with `opencode auth login`; signing in again does not renew it.

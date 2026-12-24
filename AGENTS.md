@@ -48,8 +48,8 @@ and a Windows 11 machine (PowerShell). `README.md` says what it installs and how
 
 - **No model IDs in configs.** They disappear within weeks. Templates use `<main>`,
   `<worker>` and `<planner>`; IDs in the prompt are examples only.
-- **ponytail is pinned**, only in `templates/opencode.jsonc`, so a bad release cannot
-  break every session. It is a plugin, not a copied skill: a copy in
+- **ponytail is pinned for OpenCode**, only in `templates/opencode.jsonc`, so a bad
+  release cannot break every session. Claude Code follows the marketplace. It is a plugin, not a copied skill: a copy in
   `~/.agents/skills` would shadow the newer one.
 - **Deny patterns start with `*`.** Neither agent looks inside `bash -lc '...'`,
   `env ...` or `VAR=x ...`, so without it those pass.
