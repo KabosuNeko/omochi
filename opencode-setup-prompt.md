@@ -13,11 +13,9 @@ Set up or update OpenCode 2.x on this machine from `~/omochi`. Commands are in U
 
 ## 1. Update
 
-1. Run `git -C ~/omochi pull --ff-only`, then `bash ~/omochi/setup.sh`. If either fails, report it
-   and stop; never reset or discard local changes. If the pull changed this file, read it again and
-   follow the new version.
-2. Run `opencode upgrade`. If `pacman -Qo "$(command -v opencode)"` succeeds, skip it and tell the
-   user to run `sudo pacman -Syu`.
+Run `git -C ~/omochi pull --ff-only`, then `bash ~/omochi/setup.sh`. If either fails, report it and
+stop; never reset or discard local changes. If the pull changed this file, read it again and follow
+the new version.
 
 ## 2. Choose the models
 
@@ -75,13 +73,13 @@ the skills moved, and every check that failed.
 
 If `opencode service get env` lacks `OPENCODE_DISABLE_CLAUDE_CODE_SKILLS`, end by asking the user to
 run `opencode service set env OPENCODE_DISABLE_CLAUDE_CODE_SKILLS 1`, so skills load once. Never run
-`opencode service set` or `restart` yourself: both stop the server and this session with it.
+`opencode service set`, `restart`, or `opencode upgrade` yourself: they can stop the server and this
+session with it.
 
 ## Windows
 
 Use `$HOME`, not `~`, in native commands: PowerShell 5.1 does not expand `~`. Run `powershell
--ExecutionPolicy Bypass -File $HOME\omochi\setup.ps1` instead of setup.sh. If npm installed
-OpenCode, upgrade it with `npm install -g @opencode/cli@latest`.
+-ExecutionPolicy Bypass -File $HOME\omochi\setup.ps1` instead of setup.sh.
 
 ## Known traps
 
