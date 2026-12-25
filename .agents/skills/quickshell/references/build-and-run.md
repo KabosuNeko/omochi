@@ -3,8 +3,8 @@
 Use this reference for Quickshell installs, config validation, packaged configs, and source builds.
 
 Official docs:
-- Installation and setup for the current reference version: https://quickshell.org/docs/v0.3.0/guide/install-setup/
-- Distributing configurations for the current reference version: https://quickshell.org/docs/v0.3.0/guide/distribution/
+- Installation and setup for the current reference version: https://quickshell.org/docs/v0.3.2/guide/install-setup/
+- Distributing configurations for the current reference version: https://quickshell.org/docs/v0.3.2/guide/distribution/
 - Source build instructions: https://github.com/quickshell-mirror/quickshell/blob/master/BUILD.md
 
 Use the version-selection rules in `docs-map.md` when the project targets a
@@ -48,7 +48,11 @@ Quickshell discovers named configs at `$XDG_CONFIG_HOME/quickshell/<name>/shell.
 
 - Use a real or nested compositor/session for `PanelWindow`, focus, layer shell, tray, services, IPC, and screen-dependent code.
 - Headless/offscreen starts can catch some syntax issues but may fail with messages like "No PanelWindow backend loaded"; do not treat that as proof the config is broken.
-- Check `qs list`, `qs log`, and `qs ipc` when a project defines IPC.
+- To check that a config or a helper file loads without touching the session, run
+  `QT_QPA_PLATFORM=offscreen timeout 10 qs -p <file>` and read the output: a broken
+  file prints `ERROR` lines and exits at once, a working one runs until the timeout.
+- Read the running shell with `qs list --all`, `qs log -p <dir> --tail 50`, and
+  `qs ipc -p <dir> show`.
 
 ## Source Builds
 

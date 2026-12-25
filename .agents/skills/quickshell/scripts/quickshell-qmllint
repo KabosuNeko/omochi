@@ -59,7 +59,8 @@ find_qmllint() {
 		return 0
 	fi
 
-	for cmd in qmllint-qt6 qmllint /usr/lib64/qt6/bin/qmllint /usr/lib/qt6/bin/qmllint; do
+	# Plain qmllint comes last: where Qt 5 is installed too, it can be the Qt 5 one.
+	for cmd in qmllint-qt6 /usr/lib64/qt6/bin/qmllint /usr/lib/qt6/bin/qmllint qmllint; do
 		if command -v "$cmd" >/dev/null 2>&1; then
 			printf '%s\n' "$cmd"
 			return 0
@@ -130,45 +131,48 @@ discover_qml_roots() {
 	append_root_if_exists /usr/lib/qt6/qml
 	append_root_if_exists /usr/local/lib64/qt6/qml
 	append_root_if_exists /usr/local/lib/qt6/qml
+	append_root_if_exists /usr/share/dux-qt-runtime/qml
 
 	if command -v qmake6 >/dev/null 2>&1; then
 		qmake6 -query QT_INSTALL_QML 2>/dev/null || true
 	fi
 }
 
-make_qmldir_for_module() {
-	module=$1
-	module_path=$(printf '%s\n' "$module" | sed 's/^qs//; s/^\.//; s/\./\//g')
-	source_dir=$project_root
-	target_dir=$tmp/qs
-
-	if [ -n "$module_path" ]; then
-		source_dir=$project_root/$module_path
-		target_dir=$tmp/qs/$module_path
-	fi
-
-	[ -d "$source_dir" ] || return 0
-	mkdir -p "$target_dir"
-	printf 'module %s\n' "$module" >"$target_dir/qmldir"
-
-	find "$source_dir" -maxdepth 1 -type f -name '[A-Z]*.qml' | sort |
-		while IFS= read -r qml; do
-			name=$(basename -- "$qml" .qml)
-			file=$(basename -- "$qml")
-			ln -sf "$qml" "$target_dir/$file"
-			if sed -n '1,8p' "$qml" | grep -Eq '^[[:space:]]*pragma[[:space:]]+Singleton([[:space:]]|$)'; then
-				printf 'singleton %s 1.0 %s\n' "$name" "$file" >>"$target_dir/qmldir"
-			else
-				printf '%s 1.0 %s\n' "$name" "$file" >>"$target_dir/qmldir"
-			fi
-		done
+# Quickshell treats every directory of the config as a module. qmllint only does
+# so where a qmldir exists, and it follows symlinks, so it gets a copy.
+write_qmldir() {
+	dir=$1
+	[ ! -e "$dir/qmldir" ] || return 0
+	printf 'module qs%s\n' "$(printf '%s' "${dir#"$tmp/qs"}" | tr / .)" >"$dir/qmldir"
+	for qml in "$dir"/[A-Z]*.qml; do
+		[ -f "$qml" ] || continue
+		file=${qml##*/}
+		singleton=
+		if sed -n '1,8p' "$qml" | grep -Eq '^[[:space:]]*pragma[[:space:]]+Singleton([[:space:]]|$)'; then
+			singleton='singleton '
+		fi
+		printf '%s%s 1.0 %s\n' "$singleton" "${file%.qml}" "$file" >>"$dir/qmldir"
+	done
 }
 
 qmllint=$(find_qmllint)
 project_root=$(find_root)
 
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/qs"
+tar -C "$project_root" --exclude=.git -chf - . | tar -C "$tmp/qs" -xf -
+
 if [ -z "$files" ]; then
-	files=$(find "$project_root" -type f -name '*.qml' | sort)
+	files=$(find "$tmp/qs" -type f -name '*.qml' | sort)
+else
+	files=$(printf '%s\n' "$files" | while IFS= read -r file; do
+		file=$(abs_path "$file")
+		case "$file" in
+		"$project_root"/*) printf '%s\n' "$tmp/qs/${file#"$project_root"/}" ;;
+		*) printf '%s\n' "$file" ;;
+		esac
+	done)
 fi
 
 [ -n "$files" ] || {
@@ -176,24 +180,10 @@ fi
 	exit 2
 }
 
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-
-imports=$(
-	printf '%s\n' "$files" |
-		while IFS= read -r file; do
-			[ -f "$file" ] || continue
-			sed -n 's/^[[:space:]]*import[[:space:]]\+\(qs\(\.[A-Za-z0-9_]\+\)*\)\([[:space:]].*\)\{0,1\}$/\1/p' "$file"
-		done |
-		sort -u
-)
-
-if [ -n "$imports" ]; then
-	printf '%s\n' "$imports" |
-		while IFS= read -r module; do
-			make_qmldir_for_module "$module"
-		done
-fi
+find "$tmp/qs" -type f -name '*.qml' | sed 's|/[^/]*$||' | sort -u |
+	while IFS= read -r dir; do
+		write_qmldir "$dir"
+	done
 
 qml_roots=$(discover_qml_roots | awk 'NF && !seen[$0]++')
 build_dirs=
@@ -208,9 +198,9 @@ $qml_roots
 EOF
 fi
 
-set -- "$@" -I "$tmp" -I "$project_root"
+set -- "$@" -I "$tmp"
 
-export QML_IMPORT_PATH="$project_root"
+export QML_IMPORT_PATH="$tmp"
 if [ -n "$build_dirs" ]; then
 	export QMLLS_BUILD_DIRS="$build_dirs"
 fi
@@ -221,4 +211,7 @@ done <<EOF
 $files
 EOF
 
-"$qmllint" "$@"
+status=0
+"$qmllint" "$@" >"$tmp/output" 2>&1 || status=$?
+sed "s|$tmp/qs|$project_root|g" "$tmp/output"
+exit "$status"
