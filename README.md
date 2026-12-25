@@ -76,6 +76,8 @@ A file that differs is first kept as `<file>.bak-<timestamp>`, and a skill as
 - `i-have-adhd`: replies shaped for a reader with ADHD; call it with
   `/i-have-adhd`. Shortened from
   [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) (MIT)
+- `opencode-audit`: audit a whole repo with two OpenCode models, then fix what
+  can be reproduced
 - `quickshell`: Quickshell QML configs, also on dux-qt-runtime. Adapted from
   [ChrisTitusTech/titstack](https://github.com/ChrisTitusTech/titstack) (MIT)
 
