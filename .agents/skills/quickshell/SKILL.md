@@ -1,6 +1,6 @@
 ---
 name: quickshell
-description: 'Build, lint, and troubleshoot Quickshell QML configurations or source builds. Use for shell.qml, Quickshell modules, qmllint setup, runtime validation, packaging, version-matched API guidance, and adapting Quickshell shells across compositors (Hyprland, niri, Sway). Triggers: quickshell, qs, qmllint, qmlls, shell.qml, PanelWindow, IpcHandler, WlrLayershell, Quickshell.Services, adapting Hyprland shell to niri/Sway, rewriting Hyprland-specific QML imports.'
+description: 'Build, lint, and troubleshoot Quickshell QML configurations or source builds. Use for shell.qml, Quickshell modules, qmllint setup, runtime validation, packaging, version-matched API guidance, and moving a shell between compositors and window managers (Hyprland, niri, Sway, X11). Also for shells that run on the dux-qt-runtime fork. Triggers: quickshell, dux-qt-runtime, qs, qmllint, qmlls, shell.qml, PanelWindow, IpcHandler, WlrLayershell, Quickshell.Services, libdux-qt-runtime, dqr_main.'
 compatibility: opencode
 ---
 
@@ -25,7 +25,8 @@ packaging a shell config, or adapting a shell across compositors.
 4. For runtime validation, load the managed config with `qs --path <dir>` or
    `qs --config <name>` in a real or nested compositor session.
 5. For documentation or API work, detect the project's target version from its
-   package metadata, lock files, source checkout, or `qs --version`. Use the
+   package metadata, lock files, source checkout, or `qs --version`. A `0.4.x`
+   from `qs --version` is the dux-qt-runtime fork, not Quickshell 0.4. Use the
    matching official versioned docs. If the project has no version signal, use
    the latest stable release and state the version selected.
 6. For source builds, use CMake/Ninja and install missing dependencies;
@@ -37,6 +38,8 @@ packaging a shell config, or adapting a shell across compositors.
   or diagnosing missing `Quickshell` or `qs.*` type declarations.
 - Read `references/build-and-run.md` when installing Quickshell, running a
   config, packaging a config, or building Quickshell from source.
+- Read `references/dux-qt-runtime.md` when the project mentions dux-qt-runtime or
+  `ldd "$(command -v qs)"` lists `libdux-qt-runtime`.
 - Read `references/docs-map.md` when selecting version-matched official docs
   pages or type references.
 
@@ -72,27 +75,19 @@ cmake --install build
 
 ## Compositor Adaptation
 
-When adapting a shell across compositors:
+Works everywhere, keep it: `Quickshell.Io`, `Quickshell.Services.*`, and
+`PanelWindow` with `anchors`, `exclusiveZone`, `exclusionMode`, `aboveWindows`, and
+`focusable`.
 
-- `Quickshell.Hyprland` (Hyprland only) provides `Hyprland.workspaces`,
-  `Hyprland.focusedWorkspace`, and `Hyprland.dispatch(...)`. None of these
-  exist for niri/Sway.
-- `ToplevelManager.activeToplevel` comes from `Quickshell.Wayland`, not the
-  Hyprland module. Keep it.
-- For niri: replace with `Process` calls to `niri msg --json workspaces`,
-  `niri msg --json windows`, and `niri msg action focus-workspace <id>`.
-  Poll via `Timer` + `Process` for workspace state; parse JSON via
-  `StdioCollector` + `JSON.parse`.
-- For Sway: use the native `Quickshell.I3` module (`I3.workspaces`,
-  `I3.focusedWorkspace`, `I3.dispatch("workspace number <n>")`); fall back to
-  `swaymsg -t get_tree` only for data it does not expose.
-- `WlrLayershell.layer`, `keyboardFocus`, `exclusiveZone`, and `margins` are
-  compositor-agnostic (layer-shell protocol). Keep them.
-- `Quickshell.Wayland`, `Quickshell.Services.UPower`,
-  `Quickshell.Services.Notifications`, `Quickshell.Services.Mpris`,
-  `Quickshell.Services.Pipewire`, and `Quickshell.Io` are compositor-agnostic.
-- `PanelWindow` with `WlrLayershell.Top` + `exclusiveZone` works on niri and
-  Sway without changes.
+| Target | Workspaces and windows | Panels |
+| --- | --- | --- |
+| Hyprland | `Quickshell.Hyprland` | `WlrLayershell` attached properties |
+| Sway, i3 | `Quickshell.I3` (`I3.workspaces`, `I3.dispatch(...)`) | as Hyprland on Sway, as X11 on i3 |
+| niri | no module: one long-running `Process` with `niri msg --json event-stream`, one JSON object per line through `SplitParser`; actions through `niri msg action ...` | as Hyprland |
+| Other X11 window managers | no module: what the window manager publishes, for example root window properties through `xprop -spy` | plain `PanelWindow`; everything in `Quickshell.Wayland`, such as `WlrLayershell` and `ToplevelManager`, is Wayland only |
+
+Follow events instead of polling with a `Timer`. When moving a shell, remove the
+old compositor's import and replace every use of it.
 
 ## Guardrails
 
@@ -104,6 +99,5 @@ When adapting a shell across compositors:
   failures until explicit import roots have been supplied.
 - Validate UI/runtime behavior in an actual Wayland or X11 session when
   windows, panels, focus, IPC, or services are involved.
-- When adapting compositor-specific imports (Hyprland -> niri/Sway), always
-  remove the `import Quickshell.Hyprland` line and replace every usage site
-  with the target compositor's IPC. Do not leave dead imports.
+- Never restart or kill the running shell, or send keys or clicks to the user's
+  session, without asking. It may be holding the lock screen.
