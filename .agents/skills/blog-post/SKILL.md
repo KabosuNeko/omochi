@@ -5,13 +5,14 @@ description: 'Write or edit a post for a personal blog in a playful, casual firs
 
 # Blog post
 
-The post should read like the author telling a friend about it at 1 a.m. The jokes
-carry the story; they never replace it.
+The post should read like the author telling a friend about it. The jokes carry the
+story; they never replace it.
 
 ## Before writing
 
-1. Read the site's README for the file format, and earlier posts by the author. Their
-   real voice beats every rule below: copy its habits, not this file's.
+1. Read the site's README for the file format, and earlier posts by the author. Match
+   their vocabulary and casing. Posts made with this skill are not evidence of the
+   author's voice: do not reuse their jokes, openings, or endings.
 2. Collect the facts from the source: repo, commits, notes, measurements.
 3. Ask for what only the author knows, in one message of at most three questions: what
    annoyed them, what went wrong, what they felt silly about. If they do not answer,
@@ -42,10 +43,9 @@ may exaggerate only when nobody could take it as a fact.
 - Laugh at yourself, your code, and your past decisions. Never at the reader, a
   beginner, or a named person.
 - Mix lengths. A long sentence that wanders off a bit. Then a short one.
-- Asides in parentheses, about one per section. They are where the voice lives.
 - Be specific: "i spent four hours on a missing comma" is funny, "it was quite a
   journey" is not. The four hours must be true.
-- Say the opinion plainly, then admit where it could be wrong.
+- Say the opinion plainly. Mention a limit only if it changes the advice.
 - Swear or use `:3` only if the author does, and rarely. A post full of them is noise.
 - When something is serious (data loss, security, money, health), drop the jokes for
   that part and say it straight.
@@ -59,14 +59,13 @@ may exaggerate only when nobody could take it as a fact.
   for things that are a list.
 - Numbers and commands stay exact, with the machine they came from. The joke goes
   around the number, not into it.
-- Stop when the story is over. The last line can be small and dumb. No summary, no
-  moral, no "thanks for reading".
+- Stop at the last useful sentence. No summary, no moral, no "thanks for reading".
 
 ## Same fact, two ways
 
 | Stiff | Better |
 | --- | --- |
-| The disk cache was disabled in order to improve performance. However, this resulted in slower load times. | i turned off the disk cache because a forum post told me to. pages got three times slower. thanks, forum post. |
+| The disk cache was disabled in order to improve performance. However, this resulted in slower load times. | i turned off the disk cache because a forum post told me to. pages got three times slower, so i turned it back on. |
 | Tắt bộ nhớ đệm trên đĩa không mang lại hiệu quả như mong đợi. | Mình tắt cache đĩa cho nó nhanh. Nó chậm đi ba lần. Nhanh thật, nhanh hối hận. |
 
 In a real post, the forum post has to exist.
@@ -85,5 +84,6 @@ In a real post, the forum post has to exist.
 1. Read it as the friend. Delete each joke that slows the story, and every sentence
    that could be in anyone's post.
 2. Check every number, name, and command against its source, and open every link.
+   For a recommended service, check that it still runs today.
 3. Give the author the draft with its `TODO(author)` lines and the claims you could not
    check. They edit it and decide when it is published; do not push it.
