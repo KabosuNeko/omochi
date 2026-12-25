@@ -71,7 +71,8 @@ A file that differs is first kept as `<file>.bak-<timestamp>`, and a skill as
 ### Skills
 
 - `aspnet-mvc-framework`: ASP.NET MVC 5 on .NET Framework 4.x
-- `frontend-design`: design direction before UI code
+- `frontend-design`: design direction before UI code, with a quiet, text-first
+  default style
 - `i-have-adhd`: replies shaped for a reader with ADHD; call it with
   `/i-have-adhd`. Shortened from
   [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) (MIT)

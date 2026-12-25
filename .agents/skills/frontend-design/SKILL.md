@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Design-first frontend work - establish visual direction (typography, color palette, spacing, layout) before implementation, with strict anti-slop craftsmanship filters. Use for UI tasks, styling, components, landing pages, or "make it look good" requests.
+description: Design-first frontend work - settle typography, color, spacing, and layout before writing UI code, starting from a quiet, text-first default style when the project has none, with strict anti-slop, accessibility, and responsive checks. Use for UI tasks, styling, components, landing pages, or "make it look good" requests.
 compatibility: opencode
 ---
 
@@ -9,45 +9,55 @@ compatibility: opencode
 Design first, implement second. Never start writing components before the
 visual direction is explicit.
 
+## Which design wins
+
+1. The project's own design: tokens, components, existing pages. Extend it; do
+   not restyle it toward the default.
+2. What the user asks for in this session.
+3. The default style below, for new projects and for whatever 1 and 2 leave open.
+
+## Default style
+
+Quiet and text-first, like a well-set book: the words and the grid do the work,
+and decoration has to justify itself.
+
+- One narrow column of text. Hierarchy comes from size, weight, and space, not
+  from boxes or color.
+- A serif for the page title only, a neutral sans for everything else, at small
+  sizes with open line height.
+- Black, white, and grays. One accent color, used for the product mark and the
+  selected state, never as decoration.
+- Hairline borders instead of shadows. Lists and rows before cards.
+- A near-black primary button beside an outlined one, both compact.
+- Almost no motion.
+- Light and dark from the start, both neutral gray.
+
+Read `references/default-style.md` for the values before using this style.
+
 ## Workflow
 
-1. If the repo has no design tokens, define them first in a small section of
-   the task output: typography scale, color palette (with accessible
-   contrast ratios), spacing scale, radius, shadows.
-2. Establish a bold, intentional aesthetic direction: distinctive typography,
-   cohesive palettes, purposeful hierarchy.
-3. Sketch the layout (wireframe in text/ASCII or in code comments) before
-   touching styles.
-4. Implement with the existing stack only - check the project's package.json
-   / build config before adding any dependency.
-5. Verify responsive behavior at 375px / 768px / 1280px and check contrast.
-6. Keep every change focused on the requested UI; do not refactor unrelated
-   code.
+1. Read the project's tokens, components, and build config. If it has no tokens,
+   state them first in the task output: type scale, palette with contrast
+   ratios, spacing, radius, borders.
+2. Sketch the layout in text before touching styles.
+3. Implement with the existing stack.
+4. Look at the result at 375, 768, and 1280 px, in light and dark if both exist.
+   Check for sideways scroll, contrast, and keyboard focus. If you cannot
+   render it, say so.
 
-## Craftsmanship & Anti-Slop Gates
+## Anti-slop gates
 
-Every visual and textual decision must pass a purpose test: what hierarchy or user
-need does it serve? Reject generic AI defaults:
+Every visual and textual decision must serve a hierarchy or a user need. Reject
+generic AI defaults:
 
-- **Color & Decoration**:
-  - No generic blue-purple or neon gradients as defaults.
-  - No excessive glassmorphism, floating shadows, or radial glow orbs on every element.
-  - No pill-shaped everything; reserve rounded badges/capsules for actual tags.
-  - Prefer solid contrast and intentional palette over stacked trendy effects.
-- **Layout & Structure**:
-  - No default bento grids or copy-paste 3-card feature columns unless the content naturally requires that shape.
-  - Ensure interactive elements are functional (no unclickable mock buttons).
-  - Respect native platform controls over heavy custom component wrappers.
-- **Copywriting**:
-  - Ban empty buzzwords ("seamless", "revolutionary", "unlock the power of", "next-generation").
-  - Use clear, direct, and factual descriptions.
-  - Never fabricate statistics, testimonials, or compliance claims.
-- **Accessibility & Resilience**:
-  - Maintain WCAG AA contrast for text against backgrounds.
-  - Preserve visible focus indicators for keyboard navigation.
-  - Handle loading, empty, and error states gracefully.
-
-## Delegation
-
-For visual-heavy requests or complex UI reviews, invoke an independent subagent or
-execute locally with strict visual verification.
+- **Color and decoration**: no blue-purple or neon gradients, glassmorphism,
+  glow orbs, or floating shadows. No pill-shaped everything; full rounding is for
+  tags.
+- **Layout**: no bento grids or 3-card feature columns unless the content has
+  that shape. No mock buttons that do nothing. Native controls over heavy custom
+  wrappers.
+- **Copy**: no empty buzzwords ("seamless", "revolutionary", "unlock the power
+  of", "next-generation"). Direct, factual sentences. Never fabricate statistics,
+  testimonials, or compliance claims.
+- **Accessibility and resilience**: WCAG AA contrast for text, visible keyboard
+  focus, reduced motion respected. Handle loading, empty, and error states.
