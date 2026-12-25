@@ -20,6 +20,20 @@ carry the story; they never replace it.
 **Never make up an anecdote, a feeling, a number, or a quote to get a laugh.** A joke
 may exaggerate only when nobody could take it as a fact.
 
+## Evidence
+
+- Each claim about the world (how something works, how common it is, what is safer) gets
+  a link where it is made. Prefer the study, the official docs, or the measurement over
+  an article about it.
+- Open the source and find the claim in it before linking. A search summary is not a
+  source. If only the abstract was read, claim no more than the abstract does.
+- Give the number with what it measured: who, how many, which year. "84% of about half a
+  million browsers, in 2010", not "most browsers".
+- Look for the study that disagrees, and mention it when it changes the picture.
+- The author's own experience and opinions need no link, but must read as theirs: "i
+  think", "for me".
+- No source found: soften the claim to what is known, or cut it.
+
 ## Voice
 
 - First person, talking to one reader. English: "i" and "you"; lowercase throughout is
@@ -70,6 +84,6 @@ In a real post, the forum post has to exist.
 
 1. Read it as the friend. Delete each joke that slows the story, and every sentence
    that could be in anyone's post.
-2. Check every number, name, and command against its source.
+2. Check every number, name, and command against its source, and open every link.
 3. Give the author the draft with its `TODO(author)` lines and the claims you could not
    check. They edit it and decide when it is published; do not push it.
