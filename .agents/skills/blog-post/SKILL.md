@@ -12,7 +12,8 @@ story; they never replace it.
 
 1. Read the site's README for the file format, and earlier posts by the author. Match
    their vocabulary and casing. Posts made with this skill are not evidence of the
-   author's voice: do not reuse their jokes, openings, or endings.
+   author's voice: do not reuse their jokes, openings, endings, headings, or section
+   order. Compare the draft with the five newest posts.
 2. Collect the facts from the source: repo, commits, notes, measurements.
 3. Ask for what only the author knows, in one message of at most three questions: what
    annoyed them, what went wrong, what they felt silly about. If they do not answer,
@@ -59,7 +60,8 @@ may exaggerate only when nobody could take it as a fact.
   for things that are a list.
 - Numbers and commands stay exact, with the machine they came from. The joke goes
   around the number, not into it.
-- Stop at the last useful sentence. No summary, no moral, no "thanks for reading".
+- Stop at the last useful sentence. No summary, no moral, no "thanks for reading", and
+  no return to the opening image or joke.
 
 ## Same fact, two ways
 
@@ -74,8 +76,9 @@ In a real post, the forum post has to exist.
 
 - "In today's world", "let's dive in", "it's worth noting", "game changer",
   "Trong thời đại công nghệ số", "Hãy cùng khám phá", "Tóm lại".
-- "It's not X, it's Y", three adjectives in a row, a rhetorical question answered in
-  the next sentence, a bold phrase in every paragraph.
+- "It's not X, it's Y", also when split into two sentences, "that's the whole X", three
+  adjectives in a row, a rhetorical question answered in the next sentence, a bold
+  phrase in every paragraph.
 - Emoji as decoration, a joke that explains itself, two jokes in one sentence.
 - Memes translated word for word between languages. Find what is funny in this one.
 
