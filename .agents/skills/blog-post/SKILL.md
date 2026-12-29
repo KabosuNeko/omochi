@@ -17,6 +17,8 @@ story; they never replace it.
    newest posts.
 2. Collect the facts from the source: repo, commits, notes, measurements, or
    whatever the post is about. Read all of it, not just the title.
+   A post can also be just a random thought: then what the author says is the source, and
+   it needs no research or links.
 3. Ask for what only the author knows, in one message of at most three questions: what
    annoyed them, what went wrong, what they felt silly about. If they do not answer,
    leave a `TODO(author): ...` line where the story belongs.
