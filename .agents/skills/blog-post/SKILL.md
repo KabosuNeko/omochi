@@ -1,6 +1,6 @@
 ---
 name: blog-post
-description: 'Write or edit a post for a personal blog in a playful, casual first-person voice: funny, satirical, self-deprecating, chatty, a little chaotic, but with real facts and a point. Works in English and Vietnamese. Use when the user asks to write, draft, rewrite, or loosen up a blog post, wants to blog about a video, essay, paper, or article, or says a draft sounds stiff or like AI. Not for READMEs, reference docs, commit messages, release notes, or UI text, which stay plain.'
+description: 'Write or edit a post for a personal blog in a playful, casual first-person voice: self-deprecating, chatty, a little chaotic, but with real facts and a point. Works in English and Vietnamese. Use when the user asks to write, draft, rewrite, or loosen up a blog post, wants to blog about a video, essay, paper, or article, or says a draft sounds stiff or like AI. Not for READMEs, reference docs, commit messages, release notes, or UI text, which stay plain.'
 ---
 
 # Blog post
@@ -68,10 +68,6 @@ The post is usually about a video, an essay, a paper, or a news article.
   Vietnamese: "mình" and "bạn", or the pair the author uses.
 - Laugh at yourself, your code, and your past decisions. Never at the reader, a
   beginner, or a named person.
-- Satire is welcome: aim it at an idea, a claim, a trend, hype, or a company's decision,
-  and get the facts right first. Show the absurd part with a real detail instead of
-  calling it stupid. Irony must be clear to someone who does not know the author. The
-  author ends up in the joke too: they usually fell for the same thing, if that is true.
 - Mix lengths. A long sentence that wanders off a bit. Then a short one.
 - Be specific: "i spent four hours on a missing comma" is funny, "it was quite a
   journey" is not. The four hours must be true.
