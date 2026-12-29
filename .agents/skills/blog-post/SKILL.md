@@ -1,6 +1,6 @@
 ---
 name: blog-post
-description: 'Write or edit a post for a personal blog in a playful, casual first-person voice: self-deprecating, chatty, a little chaotic, but with real facts and a point. Works in English and Vietnamese. Use when the user asks to write, draft, rewrite, or loosen up a blog post, or says a draft sounds stiff or like AI. Not for READMEs, reference docs, commit messages, release notes, or UI text, which stay plain.'
+description: 'Write or edit a post for a personal blog in a playful, casual first-person voice: self-deprecating, chatty, a little chaotic, but with real facts and a point. Works in English and Vietnamese. Use when the user asks to write, draft, rewrite, or loosen up a blog post, wants to blog about a video, essay, paper, or article, or says a draft sounds stiff or like AI. Not for READMEs, reference docs, commit messages, release notes, or UI text, which stay plain.'
 ---
 
 # Blog post
@@ -13,14 +13,39 @@ story; they never replace it.
 1. Read the site's README for the file format, and earlier posts by the author. Match
    their vocabulary and casing. Posts made with this skill are not evidence of the
    author's voice: do not reuse their jokes, openings, endings, headings, or section
-   order. Compare the draft with the five newest posts.
-2. Collect the facts from the source: repo, commits, notes, measurements.
+   order. If you cannot tell which posts those are, ask. Compare the draft with the five
+   newest posts.
+2. Collect the facts from the source: repo, commits, notes, measurements, or the video,
+   essay, paper, or article the post is about.
 3. Ask for what only the author knows, in one message of at most three questions: what
    annoyed them, what went wrong, what they felt silly about. If they do not answer,
    leave a `TODO(author): ...` line where the story belongs.
 
 **Never make up an anecdote, a feeling, a number, or a quote to get a laugh.** A joke
 may exaggerate only when nobody could take it as a fact.
+
+## Writing about someone else's work
+
+The post is usually about a video, an essay, a paper, or a news article.
+
+- Go through all of it first. For a video, read the transcript or captions. If you cannot
+  get the content, ask the author for it; never write from the title, the description, or
+  comments.
+- The post is the author's reaction, not a summary. If they have not said what they think
+  of it, make that one of the three questions. Do not invent an opinion for them.
+- Retell only what the reader needs to follow the reaction, in your own words. Name and
+  link the work early. Quote rarely, briefly, and exactly; for a video, give the timestamp.
+- Keep "they say" apart from "i think". What the work claims is not yet a fact: check the
+  claims the post relies on, as below.
+- Do not borrow the work's voice, jokes, or structure.
+
+## Editing a draft
+
+- Keep the author's point, facts, order, and every sentence that already works. Change
+  only what is stiff, unclear, or wrong. Rewrite the whole post only when asked.
+- Their odd phrasing is their voice. If you are not sure it is a mistake, leave it.
+- Mark a missing source or a doubtful claim; do not quietly delete it.
+- Say what you changed and why, in a few lines.
 
 ## Evidence
 
