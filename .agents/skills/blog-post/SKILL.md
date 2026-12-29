@@ -33,17 +33,11 @@ may exaggerate only when nobody could take it as a fact.
 
 ## Evidence
 
-- Each claim about the world (how something works, how common it is, what is safer) gets
-  a link where it is made. Prefer the study, the official docs, or the measurement over
-  an article about it.
-- Open the source and find the claim in it before linking. A search summary is not a
-  source. If only the abstract was read, claim no more than the abstract does.
-- Give the number with what it measured: who, how many, which year. "84% of about half a
-  million browsers, in 2010", not "most browsers".
-- Look for the study that disagrees, and mention it when it changes the picture.
-- The author's own experience and opinions need no link, but must read as theirs: "i
-  think", "for me".
-- No source found: soften the claim to what is known, or cut it.
+- Link the numbers and the claims the post leans on, after opening the source and finding
+  them in it. Small talk and the author's own experience need no link.
+- Keep a number with what it measured: "84% of about half a million browsers, in 2010",
+  not "most browsers".
+- No source found: soften the claim or cut it.
 
 ## Voice
 
