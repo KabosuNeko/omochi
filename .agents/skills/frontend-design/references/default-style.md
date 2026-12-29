@@ -26,6 +26,9 @@ Values marked (extra) are not on the site. They fill a gap for other projects.
 Letter spacing is 0.01em, and 0 on the title.
 
 Long text is larger: body 17.6px at line height 1.7, lead 19.2px, headings 21.6px.
+Use it for articles and for any paragraph of three lines or more on desktop.
+
+13px is for short labels only, never for a full sentence (extra).
 
 ## Color
 
