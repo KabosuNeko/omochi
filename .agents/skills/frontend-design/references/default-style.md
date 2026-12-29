@@ -1,75 +1,82 @@
 # Default style values
 
-Derived from https://frappe.io (home, a product page, blog, design page),
-measured on 2026-12-25 at 375, 768, and 1280 px. Take the approach, not the site:
-never copy its logo, icons, images, text, or CSS files.
+Taken from the CSS of the author's own site, https://nainne.living-the.life, on
+2026-12-29. Take the style, not the content: its name, avatar, drawings, photos,
+and writing stay there.
 
-Values marked (ours) differ from the site or fill a gap in it.
+Values marked (extra) are not on the site. They fill a gap for other projects.
 
 ## Type
 
-- Title: Newsreader 500, 32-36px, line height 1.3; 30px on phones, line height 1.2.
-- Everything else: Inter. Both fonts are under the SIL Open Font License, so they
-  can be self-hosted. Fallbacks: `Georgia, serif` and `system-ui, sans-serif`.
+- Title: Newsreader 500. Everything else: Inter. Both are under the SIL Open Font
+  License: self-host them with every subset the content needs, such as Vietnamese.
+- Fallbacks: `Georgia, serif` and `system-ui, sans-serif`. Code: `ui-monospace`.
+- Sizes in `rem`. The table gives them in px at the default 16px.
 
 | Role | Size | Weight | Line height |
 | --- | --- | --- | --- |
+| Title | 34px, 30px on phones | 500 | 1.3, 1.2 on phones |
 | Section heading | 20px | 600 | 1.3 |
 | Lead under the title | 17px | 400 | 1.5 |
-| Body, button, list item | 15px | 420 (variable font), else 400 | 1.55 |
-| Item heading | 15px | 600 | 1.5 |
-| Secondary, navigation | 13-14px | 420 | 1.5 |
-| Label above a heading | 11px uppercase, 0.09em tracking | 600 | 1.15 |
+| Body, list item | 15px | 420 (variable font), else 400 | 1.55 |
+| Item name | 15px | 600 | 1.55 |
+| Navigation, date, tag, table header | 13px | 420 | 1.55 |
+| One large number, such as a temperature | 34px, Inter | 600 | 1.3 |
 
-Letter spacing on body text is slightly open, 0.01-0.02em. An index or contents
-list may use the serif for its headings (20px, 600) and numbers (14px).
+Letter spacing is 0.01em, and 0 on the title.
+
+Long text is larger: body 17.6px at line height 1.7, lead 19.2px, headings 21.6px.
 
 ## Color
 
 | Role | Light | Dark |
 | --- | --- | --- |
 | Page | `#ffffff` | `#171717` |
-| Side panel | `#f8f8f8` | `#1f1f1f` |
-| Quiet fill: input, selected tab | `#f3f3f3` | `#262626` (ours) |
-| Border, divider | `#ededed` | `#333333` |
-| Stronger border: dashed or dotted line | `#c7c7c7` | `#424242` |
-| Heading, primary button fill | `#171717` | `#ffffff` |
-| Body text | `#383838` | `#f8f8f8` |
-| Secondary text, labels | `#6b6b6b` (ours) | `#a4a4a4` |
+| Quiet fill: button, select, input | `#f3f3f3` | `#262626` |
+| Divider, image border | `#ededed` | `#333333` |
+| Heading, item name, current link, focus | `#171717` | `#ffffff` |
+| Body text | `#383838` | `#dedede` |
+| Secondary text | `#6b6b6b` | `#a4a4a4` |
 
-- The site sets secondary text in `#7c7c7c` and labels in `#999999`. On white
-  those are 4.2:1 and 2.9:1, below WCAG AA, hence the darker gray here.
-- Accent: one color that belongs to the product, on its mark and on the marker of
-  the active tab. Links in text stay in the text color with an underline.
+- No accent color. The current page is the link in the heading color without an
+  underline.
+- Every text color passes WCAG AA on the page and on the quiet fill.
+- Follow the system setting: `color-scheme: light dark`, CSS variables, and
+  `prefers-color-scheme`.
+- Error text (extra): `#b42318` light, `#ff9a8f` dark, always with words.
 
 ## Layout
 
-- Content column 600px, centered in the space beside the side panel. A wider
-  column needs a reason, such as a table or an app screen.
-- Side margin 20px on phones.
-- Top bar 40px high: breadcrumb left, one action right, 1px bottom border.
-- Many sections: a 52px icon rail with labels in tooltips, replaced by a menu
-  button below 1024px.
-- Spacing steps: 4, 8, 10, 16, 20, 24, 32, 48, 80px. 80px between sections, about
-  24px from a heading to its text (ours, rounded).
-- A short centered hairline, about 200px, can separate the intro from the content.
-- On phones, drop the descriptions from index rows instead of wrapping them.
+- One column, `max-width: 640px` with 20px side padding, so 600px of text,
+  centered. A wider column needs a reason, such as an app screen.
+- 80px above and below the page and between sections, 48px at 600px and below.
+- Navigation: one row of plain underlined text links above the title, 20px apart,
+  wrapping on phones. No bar, logo, icons, or menu button.
+- Order: navigation, title, lead, then sections or text.
+- Section heading to its rows: 10px. Title to lead: 16px.
+- Long text: 20px between paragraphs, 56px above a heading, 12px between list items.
+- The footer is small secondary text, at the bottom even on a short page.
 
 ## Components
 
-- Button: 32px high, 10px side padding, radius 8px. Primary: heading color with
-  page color text. Secondary: page color with a 1px `#e2e2e2` border.
-  On touch screens extend the hit area to 44px (ours).
-- Input: 28-32px high, quiet fill, radius 8px, no border. Font size at least 16px
-  on phones, or iOS zooms in (ours).
-- Card, only when the content is one object: 1px border, radius 10-12px, 16-20px
-  padding, no shadow. A dashed border marks an announcement.
-- Rows: 1px divider between them, 14px vertical padding.
-- Images: 1px border, radius 8px.
-- Shadow: only `0 1px 2px rgb(0 0 0 / 0.2)`, on the selected item of the rail.
-- Focus: 2px outline in the heading color, 2px offset (ours).
+- Rows, the default for any list: name left, short tag or date right, description
+  below in secondary text. 14px vertical padding, 1px divider between rows, and the
+  whole row is the link.
+- Button and select: quiet fill, no border, 44px high, 12px side padding, radius 8px,
+  16px text. Inputs the same (extra); 16px also stops iOS from zooming in.
+- Main action beside others (extra): heading color fill with page color text.
+- Links: underlined, in the color of the text around them. Small links get padding up
+  to a 44px hit area.
+- Table: 1px line under each row, 10px vertical padding, numbers right-aligned with
+  `tabular-nums`. It scrolls sideways in its own container on phones.
+- Images: radius 8px, 1px border on photos. Photo grid: 2 columns, 8px gap, 16px from
+  640px.
+- Photo viewer: a `<dialog>` that fills the screen in the page color, with text
+  buttons.
+- Focus: 2px outline in the heading color, 2px offset.
+- No shadows and no cards.
 
 ## Motion
 
-0.2s for a panel that opens, 0.3s for a tab marker, `ease`. No entrance or scroll
-animation. Hover changes a fill or an underline, never size or position (ours).
+None. Hover underlines a link or row name (3px offset) or darkens an image border. It
+never changes size or position.

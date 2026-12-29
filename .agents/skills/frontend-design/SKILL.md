@@ -25,11 +25,10 @@ and decoration has to justify itself.
   from boxes or color.
 - A serif for the page title only, a neutral sans for everything else, at small
   sizes with open line height.
-- Black, white, and grays. One accent color, used for the product mark and the
-  selected state, never as decoration.
-- Hairline borders instead of shadows. Lists and rows before cards.
-- A near-black primary button beside an outlined one, both compact.
-- Almost no motion.
+- Black, white, and grays, with no accent color. Links are underlined text.
+- Hairline dividers instead of shadows. Lists and rows instead of cards.
+- Buttons with a quiet gray fill and no border.
+- No motion.
 - Light and dark from the start, both neutral gray.
 
 Read `references/default-style.md` for the values before using this style.
@@ -61,3 +60,13 @@ generic AI defaults:
   testimonials, or compliance claims.
 - **Accessibility and resilience**: WCAG AA contrast for text, visible keyboard
   focus, reduced motion respected. Handle loading, empty, and error states.
+- **Semantics**: `<button>` for actions, `<a href>` for navigation, never a
+  clickable `div`. Every control has an accessible name, every field a visible
+  label, every image an `alt` (empty if decorative). Dialogs close with Escape. A
+  full page has `lang`, a unique title, landmarks, and one `h1`; never disable zoom.
+- **Touch**: hit areas of at least 44px on touch screens. Nothing depends on hover
+  alone.
+- **Performance**: reserve space for images, video, and embeds with dimensions or
+  `aspect-ratio`. Do not lazy-load the main image at the top of the page. No
+  render-blocking third-party scripts. Never report a performance score you did
+  not measure.
