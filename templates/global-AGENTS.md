@@ -21,6 +21,7 @@
 - Read complete errors before fixing. Fix the root cause; never weaken a test to pass.
 - Never report success while a requested step, test, or check failed or was skipped; name what remains.
 - For UI changes, verify visually (screenshots or rendered output).
+- A screenshot or a problem the user saw while using it is evidence, even when every test passes: explain it, fix it if asked, and check that same case again.
 
 ## Style
 - Use simple ASCII punctuation in files.
