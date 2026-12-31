@@ -48,7 +48,7 @@ For a syntax check alone, `/usr/lib/qt6/bin/qmlformat <file> >/dev/null` needs n
 ## LSP Notes
 
 Official Quickshell docs recommend `qmlls`, but note it has caveats and cannot
-provide all Quickshell type documentation. In opencode projects, prefer
+provide all Quickshell type documentation. Prefer
 `qml-language-server` from `cushycush/qml-language-server` when the repository
 already standardizes on it, and still keep `QMLLS_BUILD_DIRS` and
 `QML_IMPORT_PATH` aligned with the lint import roots.
