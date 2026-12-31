@@ -1,7 +1,6 @@
 ---
 name: quickshell
 description: 'Build, lint, and troubleshoot Quickshell QML configurations or source builds. Use for shell.qml, Quickshell modules, qmllint setup, runtime validation, packaging, version-matched API guidance, and moving a shell between compositors and window managers (Hyprland, niri, Sway, X11). Also for shells that run on the dux-qt-runtime fork. Triggers: quickshell, dux-qt-runtime, qs, qmllint, qmlls, shell.qml, PanelWindow, IpcHandler, WlrLayershell, Quickshell.Services, libdux-qt-runtime, dqr_main.'
-compatibility: opencode
 ---
 
 # Quickshell

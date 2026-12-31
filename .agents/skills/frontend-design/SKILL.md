@@ -1,7 +1,6 @@
 ---
 name: frontend-design
 description: Design-first frontend work - settle typography, color, spacing, and layout before writing UI code, starting from a quiet, text-first default style when the project has none, with strict anti-slop, accessibility, and responsive checks. Use for UI tasks, styling, components, landing pages, or "make it look good" requests.
-compatibility: opencode
 ---
 
 # Frontend Design

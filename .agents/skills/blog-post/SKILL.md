@@ -13,8 +13,12 @@ story; they never replace it.
 1. Read the site's README for the file format, and earlier posts by the author. Match
    their vocabulary and casing. Posts made with this skill are not evidence of the
    author's voice: do not reuse their jokes, openings, endings, headings, or section
-   order. Compare the draft with the five newest posts.
-2. Collect the facts from the source: repo, commits, notes, measurements.
+   order. If you cannot tell which posts those are, ask. Compare the draft with the five
+   newest posts.
+2. Collect the facts from the source: repo, commits, notes, measurements, or
+   whatever the post is about. Read all of it, not just the title.
+   A post can also be just a random thought: then what the author says is the source, and
+   it needs no research or links.
 3. Ask for what only the author knows, in one message of at most three questions: what
    annoyed them, what went wrong, what they felt silly about. If they do not answer,
    leave a `TODO(author): ...` line where the story belongs.
@@ -22,19 +26,20 @@ story; they never replace it.
 **Never make up an anecdote, a feeling, a number, or a quote to get a laugh.** A joke
 may exaggerate only when nobody could take it as a fact.
 
+## Someone else's work, or the author's draft
+
+- A post about something the author watched or read is their take on it, not a summary.
+  Link it, keep "they say" apart from "i think", and ask for the take if it is missing.
+- When editing a draft, change what is stiff, unclear, or wrong and leave the rest. Odd
+  phrasing is often the author's voice.
+
 ## Evidence
 
-- Each claim about the world (how something works, how common it is, what is safer) gets
-  a link where it is made. Prefer the study, the official docs, or the measurement over
-  an article about it.
-- Open the source and find the claim in it before linking. A search summary is not a
-  source. If only the abstract was read, claim no more than the abstract does.
-- Give the number with what it measured: who, how many, which year. "84% of about half a
-  million browsers, in 2010", not "most browsers".
-- Look for the study that disagrees, and mention it when it changes the picture.
-- The author's own experience and opinions need no link, but must read as theirs: "i
-  think", "for me".
-- No source found: soften the claim to what is known, or cut it.
+- Link the numbers and the claims the post leans on, after opening the source and finding
+  them in it. Small talk and the author's own experience need no link.
+- Keep a number with what it measured: "84% of about half a million browsers, in 2010",
+  not "most browsers".
+- No source found: soften the claim or cut it.
 
 ## Voice
 

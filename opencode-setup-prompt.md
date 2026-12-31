@@ -55,9 +55,9 @@ DietrichGebert/ponytail` and `claude plugin install ponytail@ponytail`.
   the rtk binary.
 - Retired skills in `~/.agents/skills` and `~/.claude/skills`: move them to a sibling
   `skills.bak-<timestamp>` and list them, because one may be the user's own. They are `ponytail*`,
-  api-designer, bash-scripting, bug-hunt, code-review, database-architect, docker-expert,
-  docs-reader, git-workflow, grill-me, linux-sysadmin, python-ai, refactor-human-code,
-  security-audit, test-writer, typesafe-ai.
+  api-designer, aspnet-mvc-framework, bash-scripting, bug-hunt, code-review, database-architect,
+  docker-expert, docs-reader, git-workflow, grill-me, linux-sysadmin, python-ai,
+  refactor-human-code, security-audit, test-writer, typesafe-ai.
 
 ## 5. Check and report
 

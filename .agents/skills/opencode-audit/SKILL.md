@@ -100,12 +100,18 @@ something "certain" is not evidence. Sort each into:
 ## 7. Fix
 
 Only the **Fix** group, in the real repo. Behaviour bugs get a test that fails
-before the fix. Smallest change, no new dependency, one commit per bug.
+before the fix. Smallest change, no new dependency, one commit per bug. Look at
+`git diff --shortstat <base>` after the fixes: if they grew well past what the bugs
+need, stop and ask the user.
+
+If the `ponytail-review` skill is installed, run it once over the fixes. Act only on
+its "Must fix" items that you can reproduce, and list the rest in the report.
 
 Then one more round over only what you changed: update the clone with
 `git -C "$work/repo" pull -q --ff-only "$repo" <branch>` and repeat steps 4 to 6
 with the diff as the zone. Two rounds at most. Skip the second if the first had
-nothing to fix.
+nothing to fix. If the second repeats a finding or asks to undo a fix from the first,
+stop and ask the user.
 
 ## 8. Finish
 
